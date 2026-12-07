@@ -21,6 +21,11 @@ export function useTableScrollEdges(ref: React.RefObject<HTMLElement | null>) {
       const max = el.scrollWidth - el.clientWidth;
       el.dataset.scrollStart = String(el.scrollLeft > 1);
       el.dataset.scrollEnd = String(max - el.scrollLeft > 1);
+      // The visible width, for content that must stay in view while the table
+      // scrolls under it (see TableNestedContent).
+      const style = getComputedStyle(el);
+      const inner = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      el.style.setProperty("--table-visible-width", `${inner}px`);
     };
 
     update();

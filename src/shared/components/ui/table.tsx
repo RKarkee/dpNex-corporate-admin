@@ -169,6 +169,27 @@ function TableEmpty({
   );
 }
 
+
+/**
+ * The content of a full-width row inside a table that scrolls sideways — e.g.
+ * a box's items table in its expanded row. It stays pinned to the visible
+ * area while the outer table scrolls underneath, so a nested table scrolls on
+ * its own (with its own pinned columns) instead of sliding with the outer one.
+ *
+ *   <TableCell colSpan={COLUMNS} className="p-0">
+ *     <TableNestedContent className="p-4">…</TableNestedContent>
+ *   </TableCell>
+ */
+function TableNestedContent({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="table-nested-content"
+      className={cn("sticky left-0 w-[var(--table-visible-width,100%)]", className)}
+      {...props}
+    />
+  );
+}
+
 export {
   Table,
   TableHeader,
@@ -177,5 +198,6 @@ export {
   TableHead,
   TableCell,
   TableCaption,
+  TableNestedContent,
   TableEmpty,
 };

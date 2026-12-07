@@ -23,6 +23,7 @@ import {
   TableEmpty,
   TableHead,
   TableHeader,
+  TableNestedContent,
   TableRow,
 } from "@/shared/components/ui/table";
 import { optionLabel, useMetaOptions } from "@/shared/hooks/use-meta-options";
@@ -298,16 +299,18 @@ export function BoxesManager({
                         <TableRow className="hover:bg-transparent">
                           <TableCell
                             colSpan={COLUMNS}
-                            className="bg-secondary/40 p-4"
+                            className="bg-secondary/40 p-0"
                           >
-                            <ItemsSubTable
-                              consignmentId={consignmentId}
-                              boxId={boxId}
-                              permissions={permissions}
-                              receiverCountry={
-                                shipmentContext?.receiver?.country
-                              }
-                            />
+                            <TableNestedContent className="p-4">
+                              <ItemsSubTable
+                                consignmentId={consignmentId}
+                                boxId={boxId}
+                                permissions={permissions}
+                                receiverCountry={
+                                  shipmentContext?.receiver?.country
+                                }
+                              />
+                            </TableNestedContent>
                           </TableCell>
                         </TableRow>
                       ) : null}
