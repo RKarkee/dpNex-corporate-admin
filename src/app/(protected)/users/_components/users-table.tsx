@@ -40,16 +40,6 @@ import { UserStatusBadge } from "./user-status-badge";
 const TABLE_DENSITY =
   "[&_td]:px-2 [&_th]:px-2 sm:[&_td]:px-4 sm:[&_th]:px-4";
 
-/**
- * The last column, pinned to the right below `sm`.
- *
- * `bg-inherit` rather than a colour of its own: the row owns the background,
- * so hover still reaches the pinned cell instead of being painted over by it.
- * Above `sm` there is room for every column and pinning is only noise.
- */
-const STICKY_ACTIONS =
-  "sticky right-0 border-l border-border/70 bg-inherit sm:static sm:border-l-0";
-
 /** For the `colSpan` of the "no results" row. */
 const COLUMNS = 6;
 
@@ -73,12 +63,12 @@ export function UsersTable({ users, onDelete, deletingId }: UsersTableProps) {
       <Table className={TABLE_DENSITY}>
         <TableHeader>
           <TableRow className="bg-card hover:bg-transparent">
-            <TableHead className="w-12 sm:w-16">User</TableHead>
+            <TableHead sticky="left" className="w-12 sm:w-16">User</TableHead>
             <TableHead>Name</TableHead>
             <TableHead className="hidden md:table-cell">Email</TableHead>
             <TableHead className="hidden lg:table-cell">Phone</TableHead>
             <TableHead className="hidden sm:table-cell">Status</TableHead>
-            <TableHead className={cn("text-right", STICKY_ACTIONS)}>
+            <TableHead sticky="right" className="text-right">
               Action
             </TableHead>
           </TableRow>
@@ -96,7 +86,7 @@ export function UsersTable({ users, onDelete, deletingId }: UsersTableProps) {
               // inherit — without it the scrolled rows show through.
               className={cn("bg-card", deletingId === user.id && "opacity-50")}
             >
-              <TableCell>
+              <TableCell sticky="left">
                 <UserAvatar user={user} />
               </TableCell>
 
@@ -153,7 +143,7 @@ export function UsersTable({ users, onDelete, deletingId }: UsersTableProps) {
                 <UserStatusBadge user={user} />
               </TableCell>
 
-              <TableCell className={cn("w-px", STICKY_ACTIONS)}>
+              <TableCell sticky="right" className="w-px">
                 <UserRowActions
                   user={user}
                   onDelete={onDelete}
@@ -175,12 +165,12 @@ export function UsersTableSkeleton({ rows = 6 }: { rows?: number }) {
       <Table className={TABLE_DENSITY}>
         <TableHeader>
           <TableRow className="bg-card hover:bg-transparent">
-            <TableHead className="w-12 sm:w-16">User</TableHead>
+            <TableHead sticky="left" className="w-12 sm:w-16">User</TableHead>
             <TableHead>Name</TableHead>
             <TableHead className="hidden md:table-cell">Email</TableHead>
             <TableHead className="hidden lg:table-cell">Phone</TableHead>
             <TableHead className="hidden sm:table-cell">Status</TableHead>
-            <TableHead className={cn("text-right", STICKY_ACTIONS)}>
+            <TableHead sticky="right" className="text-right">
               Action
             </TableHead>
           </TableRow>
@@ -189,7 +179,7 @@ export function UsersTableSkeleton({ rows = 6 }: { rows?: number }) {
         <TableBody aria-hidden>
           {Array.from({ length: rows }, (_, index) => (
             <TableRow key={index} className="bg-card hover:bg-transparent">
-              <TableCell>
+              <TableCell sticky="left">
                 <Skeleton className="size-9 rounded-full" />
               </TableCell>
               <TableCell className="max-w-34 sm:max-w-xs">
@@ -204,7 +194,7 @@ export function UsersTableSkeleton({ rows = 6 }: { rows?: number }) {
               <TableCell className="hidden sm:table-cell">
                 <Skeleton className="h-5 w-16 rounded-full" />
               </TableCell>
-              <TableCell className={cn("w-px", STICKY_ACTIONS)}>
+              <TableCell sticky="right" className="w-px">
                 <div className="flex justify-end gap-0.5 sm:gap-1">
                   <Skeleton className="size-9 rounded-md" />
                   <Skeleton className="size-9 rounded-md" />

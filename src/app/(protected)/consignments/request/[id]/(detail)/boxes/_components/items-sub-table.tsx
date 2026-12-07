@@ -99,7 +99,7 @@ export function ItemsSubTable({
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead>Name</TableHead>
+              <TableHead sticky="left">Name</TableHead>
               <TableHead className="hidden md:table-cell">HS code</TableHead>
               <TableHead className="hidden lg:table-cell">Material</TableHead>
               <TableHead className="hidden xl:table-cell">
@@ -109,7 +109,7 @@ export function ItemsSubTable({
               <TableHead>Qty</TableHead>
               <TableHead className="hidden sm:table-cell">Rate</TableHead>
               <TableHead>Total</TableHead>
-              <TableHead className="text-right">Action</TableHead>
+              <TableHead sticky="right" className="text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
 
@@ -125,7 +125,7 @@ export function ItemsSubTable({
             ) : (
               items.map((item, index) => (
                 <TableRow key={item.id ?? index}>
-                  <TableCell className="font-medium text-foreground">
+                  <TableCell sticky="left" className="font-medium text-foreground">
                     {item.item_name || "—"}
                   </TableCell>
                   <TableCell className="hidden text-muted-foreground md:table-cell">
@@ -151,7 +151,7 @@ export function ItemsSubTable({
                   <TableCell className="whitespace-nowrap text-muted-foreground">
                     {String(item.item_total_amount ?? "—")} {item.item_currency}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell sticky="right" className="text-right">
                     <div className="flex items-center justify-end gap-0.5">
                       <Button
                         variant="ghost"

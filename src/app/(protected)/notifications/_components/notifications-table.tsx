@@ -57,10 +57,10 @@ export function NotificationsTable({
       <Table className={TABLE_DENSITY}>
         <TableHeader>
           <TableRow className="bg-card hover:bg-transparent">
-            <TableHead>Notification</TableHead>
+            <TableHead sticky="left">Notification</TableHead>
             <TableHead className="hidden md:table-cell">Type</TableHead>
             <TableHead className="hidden sm:table-cell">Received</TableHead>
-            <TableHead className="text-right">Action</TableHead>
+            <TableHead sticky="right" className="text-right">Action</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -89,7 +89,7 @@ export function NotificationsTable({
                 {/* `max-w-md` is wider than a phone, so it is capped to the
                     column below sm — otherwise the message pushes the table
                     into a horizontal scroll it does not need. */}
-                <TableCell className="max-w-[15rem] sm:max-w-md">
+                <TableCell sticky="left" className="max-w-[15rem] sm:max-w-md">
                   <button
                     type="button"
                     onClick={() => onSelect(notification)}
@@ -149,7 +149,7 @@ export function NotificationsTable({
                   {formatDateTime(notification.created_at)}
                 </TableCell>
 
-                <TableCell className="text-right">
+                <TableCell sticky="right" className="text-right">
                   {/* Only unread rows have anything to do here — "mark read" on
                       a read row is a button that does nothing. */}
                   {unread ? (

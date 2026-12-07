@@ -43,22 +43,6 @@ import {
 import { ChargeFormDialog } from "./charge-form-dialog";
 import { ChargeViewDialog } from "./charge-view-dialog";
 
-/**
- * The Charges tab: the cost line items on one consignment.
- *
- * Filters follow the Apply / Reset pattern: what the user types or picks is a
- * *draft*, and nothing refetches until Apply. Apply stays disabled until the
- * draft differs from what is applied, and Reset returns everything — the page
- * size included — to the defaults.
- *
- * Writes are gated twice: the record must currently accept them
- * (`can_add_charges` / `can_update_charges`) and the user must hold the grant.
- * No separate delete flag is published, so delete follows update.
- */
-
-const STICKY_ACTIONS =
-  "sticky right-0 border-l border-border/70 bg-inherit sm:static sm:border-l-0";
-
 const COLUMNS = 6;
 
 function sameFilters(a: ChargeFilters, b: ChargeFilters): boolean {
@@ -223,12 +207,12 @@ export function ChargesTab({ id }: { id: number }) {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
+                  <TableHead sticky="left">Name</TableHead>
                   <TableHead className="hidden sm:table-cell">Quantity</TableHead>
                   <TableHead className="hidden md:table-cell">Rate</TableHead>
                   <TableHead>Amount</TableHead>
                   <TableHead className="hidden lg:table-cell">Source</TableHead>
-                  <TableHead className={cn("text-right", STICKY_ACTIONS)}>Actions</TableHead>
+                  <TableHead sticky="right" className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -238,7 +222,7 @@ export function ChargesTab({ id }: { id: number }) {
 
                 {rows.map((row) => (
                   <TableRow key={row.id}>
-                    <TableCell className="min-w-40 max-w-64">
+                    <TableCell sticky="left" className="min-w-40 max-w-64">
                       <span className="block truncate font-medium text-foreground">{row.name}</span>
                       {row.description ? (
                         <span className="block truncate text-xs text-muted-foreground">
@@ -265,7 +249,7 @@ export function ChargesTab({ id }: { id: number }) {
                         {row.is_system_generated === "Y" ? "System" : "Manual"}
                       </Badge>
                     </TableCell>
-                    <TableCell className={STICKY_ACTIONS}>
+                    <TableCell sticky="right">
                       <div className="flex justify-end gap-1">
                         <Button
                           variant="ghost"

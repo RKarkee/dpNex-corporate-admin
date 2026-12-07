@@ -31,8 +31,8 @@ export function BatchesTable({ batches }: { batches: BulkUploadBatchListItem[] }
     <Table className="min-w-[960px]">
       <TableHeader>
         <TableRow>
-          {COLUMNS.map((label) => (
-            <TableHead key={label} className="whitespace-nowrap">
+          {COLUMNS.map((label, index) => (
+            <TableHead key={label} sticky={index === 0 ? "left" : undefined} className="whitespace-nowrap">
               {label}
             </TableHead>
           ))}
@@ -45,7 +45,7 @@ export function BatchesTable({ batches }: { batches: BulkUploadBatchListItem[] }
           const invalid = count(batch.validation_error_rows);
           return (
             <TableRow key={batch.id ?? batch.batch_code} className="align-top">
-              <TableCell>
+              <TableCell sticky="left">
                 <div className="flex items-center gap-1">
                   <span className="whitespace-nowrap font-mono text-xs text-foreground">
                     {batch.batch_code}

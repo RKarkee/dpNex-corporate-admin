@@ -138,7 +138,7 @@ export function InvoiceDetailContent({
               <Table>
                 <TableHeader>
                   <TableRow className="bg-card hover:bg-transparent">
-                    <TableHead>Reason</TableHead>
+                    <TableHead sticky="left">Reason</TableHead>
                     <TableHead className="hidden sm:table-cell">Date</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Amount</TableHead>
@@ -147,7 +147,7 @@ export function InvoiceDetailContent({
                 <TableBody>
                   {adjustmentRows.map((adjustment) => (
                     <TableRow key={adjustment.id} className="bg-card">
-                      <TableCell className="max-w-xs">
+                      <TableCell sticky="left" className="max-w-xs">
                         <p className="truncate font-medium text-foreground">{adjustment.reason}</p>
                         {adjustment.description ? (
                           <p className="truncate text-xs text-muted-foreground">
@@ -192,7 +192,7 @@ export function InvoiceDetailContent({
               <Table>
                 <TableHeader>
                   <TableRow className="bg-card hover:bg-transparent">
-                    <TableHead>Date</TableHead>
+                    <TableHead sticky="left">Date</TableHead>
                     <TableHead className="hidden sm:table-cell">Channel</TableHead>
                     <TableHead className="hidden text-muted-foreground md:table-cell">
                       Transaction
@@ -204,7 +204,7 @@ export function InvoiceDetailContent({
                 <TableBody>
                   {paymentRows.map((payment) => (
                     <TableRow key={payment.id} className="bg-card">
-                      <TableCell className="whitespace-nowrap text-foreground">
+                      <TableCell sticky="left" className="whitespace-nowrap text-foreground">
                         {formatInvoiceDate(payment.payment_date)}
                         {/* Carries the dropped columns on small screens. */}
                         <p className="text-xs font-normal text-muted-foreground sm:hidden">
@@ -293,7 +293,7 @@ function ParticularsTable({ lines, currency }: { lines: InvoiceLine[]; currency:
           <Table>
             <TableHeader>
               <TableRow className="bg-card hover:bg-transparent">
-                <TableHead>Particular</TableHead>
+                <TableHead sticky="left">Particular</TableHead>
                 <TableHead className="hidden sm:table-cell">Value</TableHead>
                 <TableHead className="hidden text-right sm:table-cell">Qty</TableHead>
                 <TableHead className="hidden text-right sm:table-cell">Rate</TableHead>
@@ -315,7 +315,7 @@ function ParticularsTable({ lines, currency }: { lines: InvoiceLine[]; currency:
 
                 return (
                   <TableRow key={line.id} className="bg-card">
-                    <TableCell className="max-w-xs">
+                    <TableCell sticky="left" className="max-w-xs">
                       <p className="truncate font-medium text-foreground">{line.particular}</p>
                       {line.description ? (
                         <p className="truncate text-xs text-muted-foreground">{line.description}</p>

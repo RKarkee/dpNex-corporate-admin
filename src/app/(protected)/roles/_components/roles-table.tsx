@@ -64,11 +64,11 @@ export function RolesTable({
               actually came for — the two lowest-value columns drop out. ID and
               Scope both reappear on the detail page.
             */}
-            <TableHead className="hidden w-16 md:table-cell">ID</TableHead>
+            <TableHead sticky="left" className="hidden w-16 md:table-cell">ID</TableHead>
             <TableHead>Role</TableHead>
             <TableHead className="hidden lg:table-cell">Scope</TableHead>
             <TableHead className="hidden sm:table-cell">Permissions</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead sticky="right" className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -87,7 +87,7 @@ export function RolesTable({
                 key={role.id}
                 className={cn(deletingId === role.id && "opacity-50")}
               >
-                <TableCell className="hidden tabular-nums text-muted-foreground md:table-cell">
+                <TableCell sticky="left" className="hidden tabular-nums text-muted-foreground md:table-cell">
                   {role.id}
                 </TableCell>
 
@@ -124,7 +124,7 @@ export function RolesTable({
                   </Badge>
                 </TableCell>
 
-                <TableCell className="w-px">
+                <TableCell sticky="right" className="w-px">
                   <div className="flex items-center justify-end gap-0.5 sm:gap-1">
                     <Button variant="ghost" size="icon-sm" asChild>
                       <Link href={`/roles/${role.id}`} aria-label={`View ${role.label ?? role.name}`}>

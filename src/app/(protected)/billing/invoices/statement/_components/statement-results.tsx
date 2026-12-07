@@ -112,7 +112,7 @@ export function StatementResults({ isPending, isError, error, onRetry, statement
             <Table>
               <TableHeader>
                 <TableRow className="bg-card hover:bg-transparent">
-                  <TableHead>Invoice</TableHead>
+                  <TableHead sticky="left">Invoice</TableHead>
                   <TableHead className="hidden sm:table-cell">Due date</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="hidden text-right sm:table-cell">Paid</TableHead>
@@ -126,7 +126,7 @@ export function StatementResults({ isPending, isError, error, onRetry, statement
 
                 {statement.invoices.map((invoice) => (
                   <TableRow key={invoice.id} className="bg-card">
-                    <TableCell className="max-w-40 sm:max-w-xs">
+                    <TableCell sticky="left" className="max-w-40 sm:max-w-xs">
                       <Link
                         href={`/billing/invoices/${invoice.id}`}
                         className="block truncate font-medium text-foreground hover:text-primary hover:underline"
@@ -166,7 +166,7 @@ export function StatementResults({ isPending, isError, error, onRetry, statement
             <Table>
               <TableHeader>
                 <TableRow className="bg-card hover:bg-transparent">
-                  <TableHead>Date</TableHead>
+                  <TableHead sticky="left">Date</TableHead>
                   <TableHead className="hidden sm:table-cell">Channel</TableHead>
                   <TableHead className="hidden text-muted-foreground md:table-cell">
                     Transaction
@@ -182,7 +182,7 @@ export function StatementResults({ isPending, isError, error, onRetry, statement
 
                 {statement.payments.map((payment) => (
                   <TableRow key={payment.id} className="bg-card">
-                    <TableCell className="whitespace-nowrap text-foreground">
+                    <TableCell sticky="left" className="whitespace-nowrap text-foreground">
                       {formatInvoiceDate(payment.payment_date)}
                       {/* Carries the dropped columns on small screens. */}
                       <p className="text-xs font-normal text-muted-foreground sm:hidden">

@@ -237,7 +237,7 @@ export function StatementDialog({
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-card hover:bg-transparent">
-                        <TableHead>Invoice</TableHead>
+                        <TableHead sticky="left">Invoice</TableHead>
                         <TableHead className="hidden sm:table-cell">Due date</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead className="hidden text-right sm:table-cell">Paid</TableHead>
@@ -251,7 +251,7 @@ export function StatementDialog({
 
                       {statement.invoices.map((invoice) => (
                         <TableRow key={invoice.id} className="bg-card">
-                          <TableCell className="max-w-40 sm:max-w-xs">
+                          <TableCell sticky="left" className="max-w-40 sm:max-w-xs">
                             <p className="truncate font-medium text-foreground">{invoice.invoice_no}</p>
                             <p className="text-xs text-muted-foreground">
                               Billed {formatInvoiceDate(invoice.invoice_date)}
@@ -286,7 +286,7 @@ export function StatementDialog({
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-card hover:bg-transparent">
-                        <TableHead>Date</TableHead>
+                        <TableHead sticky="left">Date</TableHead>
                         <TableHead className="hidden sm:table-cell">Channel</TableHead>
                         <TableHead className="hidden text-muted-foreground md:table-cell">
                           Transaction
@@ -302,7 +302,7 @@ export function StatementDialog({
 
                       {statement.payments.map((payment) => (
                         <TableRow key={payment.id} className="bg-card">
-                          <TableCell className="whitespace-nowrap text-foreground">
+                          <TableCell sticky="left" className="whitespace-nowrap text-foreground">
                             {formatInvoiceDate(payment.payment_date)}
                             <p className="text-xs font-normal text-muted-foreground sm:hidden">
                               {formatEnumLabel(payment.payment_channel)}

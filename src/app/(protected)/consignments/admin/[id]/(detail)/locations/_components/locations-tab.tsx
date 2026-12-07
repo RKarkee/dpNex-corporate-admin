@@ -45,15 +45,6 @@ import { LocationViewDialog } from "./location-view-dialog";
 
 const PER_PAGE = 10;
 
-/**
- * The action column stays reachable while the rest of the row scrolls under it.
- *
- * Only below `sm` — above that every column fits and pinning is just a border
- * that earns nothing. Matches `users-table.tsx`, so the two behave the same.
- */
-const STICKY_ACTIONS =
-  "sticky right-0 border-l border-border/70 bg-inherit sm:static sm:border-l-0";
-
 export function LocationsTab({ id }: { id: number }) {
   const consignmentId = String(id);
 
@@ -126,12 +117,12 @@ export function LocationsTab({ id }: { id: number }) {
                     Everything dropped is re-surfaced under Location below, so
                     narrowing hides the grid, never the data. */}
                 <TableRow>
-                  <TableHead>Location</TableHead>
+                  <TableHead sticky="left">Location</TableHead>
                   <TableHead className="hidden md:table-cell">Place</TableHead>
                   <TableHead className="hidden sm:table-cell">Status</TableHead>
                   <TableHead className="hidden lg:table-cell">Arrived</TableHead>
                   <TableHead className="hidden lg:table-cell">Moved</TableHead>
-                  <TableHead className={cn("text-right", STICKY_ACTIONS)}>
+                  <TableHead sticky="right" className="text-right">
                     Actions
                   </TableHead>
                 </TableRow>
@@ -139,7 +130,7 @@ export function LocationsTab({ id }: { id: number }) {
               <TableBody>
                 {rows.map((row) => (
                   <TableRow key={row.id}>
-                    <TableCell className="min-w-44 max-w-64 font-medium text-foreground">
+                    <TableCell sticky="left" className="min-w-44 max-w-64 font-medium text-foreground">
                       <span className="block truncate">
                         {row.location || "—"}
                       </span>
@@ -190,7 +181,7 @@ export function LocationsTab({ id }: { id: number }) {
                     <TableCell className="hidden whitespace-nowrap text-muted-foreground lg:table-cell">
                       {shortDateTime(row.moved_at)}
                     </TableCell>
-                    <TableCell className={STICKY_ACTIONS}>
+                    <TableCell sticky="right">
                       <div className="flex justify-end gap-1">
                         <Button
                           variant="ghost"

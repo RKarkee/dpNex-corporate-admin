@@ -14,7 +14,6 @@ import {
   TableRow,
 } from "@/shared/components/ui/table";
 import { formatDate } from "@/shared/lib/dates";
-import { cn } from "@/shared/lib/utils";
 
 import { accountTitle, formatLocation, primaryAddress, text } from "../lib/account-format";
 import { isDefaultAccount, type BillingAccount } from "../types";
@@ -33,9 +32,6 @@ import { AccountRowActions, type AccountRowActionsProps } from "./account-row-ac
 /** Tighter gutters below `sm`, so the visible columns fit a 375px screen. */
 const TABLE_DENSITY = "[&_td]:px-2 [&_th]:px-2 sm:[&_td]:px-4 sm:[&_th]:px-4";
 
-const STICKY_ACTIONS =
-  "sticky right-0 border-l border-border/70 bg-inherit sm:static sm:border-l-0";
-
 const COLUMNS = 9;
 
 function Dash() {
@@ -53,7 +49,7 @@ export function AccountsTable({ accounts, ...actions }: AccountsTableProps) {
       <Table className={TABLE_DENSITY}>
         <TableHeader>
           <TableRow className="bg-card hover:bg-transparent">
-            <TableHead className="hidden sm:table-cell">Code</TableHead>
+            <TableHead sticky="left" className="hidden sm:table-cell">Code</TableHead>
             <TableHead>Account</TableHead>
             <TableHead className="hidden lg:table-cell">PAN / VAT</TableHead>
             <TableHead className="hidden xl:table-cell">Contact</TableHead>
@@ -61,7 +57,7 @@ export function AccountsTable({ accounts, ...actions }: AccountsTableProps) {
             <TableHead>Status</TableHead>
             <TableHead className="hidden sm:table-cell">Default</TableHead>
             <TableHead className="hidden xl:table-cell">Created</TableHead>
-            <TableHead className={cn("text-right", STICKY_ACTIONS)}>Action</TableHead>
+            <TableHead sticky="right" className="text-right">Action</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -84,7 +80,7 @@ export function AccountsTable({ accounts, ...actions }: AccountsTableProps) {
 
             return (
               <TableRow key={account.id} className="bg-card">
-                <TableCell className="hidden whitespace-nowrap font-mono text-xs sm:table-cell">
+                <TableCell sticky="left" className="hidden whitespace-nowrap font-mono text-xs sm:table-cell">
                   {code ?? <Dash />}
                 </TableCell>
 
@@ -153,7 +149,7 @@ export function AccountsTable({ accounts, ...actions }: AccountsTableProps) {
                   {formatDate(account.created_at)}
                 </TableCell>
 
-                <TableCell className={cn("text-right", STICKY_ACTIONS)}>
+                <TableCell sticky="right" className="text-right">
                   <AccountRowActions account={account} {...actions} />
                 </TableCell>
               </TableRow>

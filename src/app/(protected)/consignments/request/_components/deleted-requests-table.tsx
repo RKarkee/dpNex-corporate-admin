@@ -26,8 +26,6 @@ import { StatusBadge, UrgencyBadge } from "./status-badges";
  */
 
 const TABLE_DENSITY = "[&_td]:px-2 [&_th]:px-2 sm:[&_td]:px-4 sm:[&_th]:px-4";
-const STICKY_ACTIONS =
-  "sticky right-0 border-l border-border/70 bg-inherit sm:static sm:border-l-0";
 const COLUMNS = 7;
 
 export function DeletedRequestsTable({
@@ -47,13 +45,13 @@ export function DeletedRequestsTable({
       <Table className={TABLE_DENSITY}>
         <TableHeader>
           <TableRow className="bg-card hover:bg-transparent">
-            <TableHead>Tracking ID</TableHead>
+            <TableHead sticky="left">Tracking ID</TableHead>
             <TableHead className="hidden lg:table-cell">Customer</TableHead>
             <TableHead className="hidden xl:table-cell">From</TableHead>
             <TableHead className="hidden md:table-cell">To</TableHead>
             <TableHead className="hidden sm:table-cell">Ship date</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className={cn("text-right", STICKY_ACTIONS)}>Action</TableHead>
+            <TableHead sticky="right" className="text-right">Action</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -71,7 +69,7 @@ export function DeletedRequestsTable({
                 key={request.id}
                 className={cn("bg-card", restoringId === request.id && "opacity-50")}
               >
-                <TableCell className="max-w-40 sm:max-w-none">
+                <TableCell sticky="left" className="max-w-40 sm:max-w-none">
                   <span className="block truncate font-medium text-foreground">
                     {request.request_tracking_id || `#${request.id}`}
                   </span>
@@ -103,7 +101,7 @@ export function DeletedRequestsTable({
                   </div>
                 </TableCell>
 
-                <TableCell className={cn("text-right", STICKY_ACTIONS)}>
+                <TableCell sticky="right" className="text-right">
                   <Button
                     variant="ghost"
                     size="icon-sm"

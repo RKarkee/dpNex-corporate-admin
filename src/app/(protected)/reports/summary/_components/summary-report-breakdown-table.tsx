@@ -55,7 +55,7 @@ export function SummaryReportBreakdownTable({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{dimensionLabel}</TableHead>
+                <TableHead sticky="left">{dimensionLabel}</TableHead>
                 {COLUMNS.map((column) => (
                   <TableHead key={column.key} className="text-right">
                     {column.label}
@@ -66,7 +66,7 @@ export function SummaryReportBreakdownTable({
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.key}>
-                  <TableCell className="font-medium text-foreground">{row.label}</TableCell>
+                  <TableCell sticky="left" className="font-medium text-foreground">{row.label}</TableCell>
                   {COLUMNS.map((column) => (
                     <TableCell key={column.key} className="text-right tabular-nums">
                       {formatTileValue(row[column.key] as number | string | null | undefined, column.format)}

@@ -156,7 +156,7 @@ export function InvoiceDetail({ invoice }: { invoice: Invoice }) {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-card hover:bg-transparent">
-                    <TableHead>Payment</TableHead>
+                    <TableHead sticky="left">Payment</TableHead>
                     <TableHead className="hidden sm:table-cell">Applied on</TableHead>
                     <TableHead className="text-right">Amount</TableHead>
                   </TableRow>
@@ -164,7 +164,7 @@ export function InvoiceDetail({ invoice }: { invoice: Invoice }) {
                 <TableBody>
                   {allocations.map((allocation) => (
                     <TableRow key={allocation.id} className="bg-card">
-                      <TableCell className="font-medium text-foreground">
+                      <TableCell sticky="left" className="font-medium text-foreground">
                         #{allocation.payment_id}
                         <p className="text-xs font-normal text-muted-foreground sm:hidden">
                           {formatInvoiceDate(allocation.allocated_on)}
@@ -208,7 +208,7 @@ function ChargesTable({ lines, currency }: { lines: InvoiceLine[]; currency: str
           <Table>
             <TableHeader>
               <TableRow className="bg-card hover:bg-transparent">
-                <TableHead>Particular</TableHead>
+                <TableHead sticky="left">Particular</TableHead>
                 <TableHead className="hidden text-right sm:table-cell">Qty</TableHead>
                 <TableHead className="hidden text-right sm:table-cell">Rate</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
@@ -228,7 +228,7 @@ function ChargesTable({ lines, currency }: { lines: InvoiceLine[]; currency: str
 
                 return (
                   <TableRow key={line.id} className="bg-card">
-                    <TableCell className="max-w-xs">
+                    <TableCell sticky="left" className="max-w-xs">
                       <p className="truncate font-medium text-foreground">{line.particular}</p>
                       {line.description ? (
                         <p className="truncate text-xs text-muted-foreground">

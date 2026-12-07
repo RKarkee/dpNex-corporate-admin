@@ -11,7 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
-import { cn } from "@/shared/lib/utils";
 
 import { formatInvoiceAmount, formatInvoiceDate } from "../_lib/format-invoice";
 import type { Invoice } from "../types";
@@ -26,13 +25,6 @@ import { InvoiceStatusBadge } from "./invoice-status-badge";
  */
 const COLUMNS = 6;
 
-/**
- * The last column, pinned to the right below `sm` — same reasoning as
- * `UsersTable`'s `STICKY_ACTIONS`: the row owns the background so hover still
- * reaches the pinned cell, and above `sm` there is room for every column.
- */
-const STICKY_ACTIONS = "sticky right-0 border-l border-border/70 bg-inherit sm:static sm:border-l-0";
-
 export interface InvoicesTableProps {
   invoices: Invoice[];
 }
@@ -43,12 +35,12 @@ export function InvoicesTable({ invoices }: InvoicesTableProps) {
       <Table>
         <TableHeader>
           <TableRow className="bg-card hover:bg-transparent">
-            <TableHead>Invoice</TableHead>
+            <TableHead sticky="left">Invoice</TableHead>
             <TableHead className="hidden sm:table-cell">Billed to</TableHead>
             <TableHead>Amount</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="hidden md:table-cell">Due date</TableHead>
-            <TableHead className={cn("text-right", STICKY_ACTIONS)}>Action</TableHead>
+            <TableHead sticky="right" className="text-right">Action</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -59,7 +51,7 @@ export function InvoicesTable({ invoices }: InvoicesTableProps) {
 
           {invoices.map((invoice) => (
             <TableRow key={invoice.id} className="bg-card">
-              <TableCell className="max-w-40 sm:max-w-xs">
+              <TableCell sticky="left" className="max-w-40 sm:max-w-xs">
                 <p className="truncate font-medium text-foreground">{invoice.invoice_no}</p>
                 {/* Carries the dropped columns on small screens. */}
                 {invoice.buyer?.name ? (
@@ -100,7 +92,7 @@ export function InvoicesTable({ invoices }: InvoicesTableProps) {
                 {formatInvoiceDate(invoice.due_date)}
               </TableCell>
 
-              <TableCell className={cn("w-px", STICKY_ACTIONS)}>
+              <TableCell sticky="right" className="w-px">
                 <div className="flex justify-end">
                   <InvoiceRowActions invoice={invoice} />
                 </div>
@@ -120,19 +112,19 @@ export function InvoicesTableSkeleton({ rows = 6 }: { rows?: number }) {
       <Table>
         <TableHeader>
           <TableRow className="bg-card hover:bg-transparent">
-            <TableHead>Invoice</TableHead>
+            <TableHead sticky="left">Invoice</TableHead>
             <TableHead className="hidden sm:table-cell">Billed to</TableHead>
             <TableHead>Amount</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="hidden md:table-cell">Due date</TableHead>
-            <TableHead className={cn("text-right", STICKY_ACTIONS)}>Action</TableHead>
+            <TableHead sticky="right" className="text-right">Action</TableHead>
           </TableRow>
         </TableHeader>
 
         <TableBody aria-hidden>
           {Array.from({ length: rows }, (_, index) => (
             <TableRow key={index} className="bg-card hover:bg-transparent">
-              <TableCell>
+              <TableCell sticky="left">
                 <Skeleton className="h-3.5 w-28" />
               </TableCell>
               <TableCell className="hidden sm:table-cell">
@@ -147,7 +139,7 @@ export function InvoicesTableSkeleton({ rows = 6 }: { rows?: number }) {
               <TableCell className="hidden md:table-cell">
                 <Skeleton className="h-3.5 w-24" />
               </TableCell>
-              <TableCell className={cn("w-px", STICKY_ACTIONS)}>
+              <TableCell sticky="right" className="w-px">
                 <div className="flex justify-end">
                   <Skeleton className="size-9 rounded-md" />
                 </div>

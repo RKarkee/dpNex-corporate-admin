@@ -33,13 +33,6 @@ import { StatusBadge, UrgencyBadge } from "./status-badges";
 /** Tighter gutters below `sm`, so the visible columns fit a 375px screen. */
 const TABLE_DENSITY = "[&_td]:px-2 [&_th]:px-2 sm:[&_td]:px-4 sm:[&_th]:px-4";
 
-/**
- * The last column, pinned right below `sm`. `bg-inherit` so the row still owns
- * the background and hover reaches the pinned cell.
- */
-const STICKY_ACTIONS =
-  "sticky right-0 border-l border-border/70 bg-inherit sm:static sm:border-l-0";
-
 const COLUMNS = 7;
 
 /** The customer name, from whichever of three shapes the API used. */
@@ -92,13 +85,13 @@ export function RequestsTable({
       <Table className={TABLE_DENSITY}>
         <TableHeader>
           <TableRow className="bg-card hover:bg-transparent">
-            <TableHead>Tracking ID</TableHead>
+            <TableHead sticky="left">Tracking ID</TableHead>
             <TableHead className="hidden lg:table-cell">Customer</TableHead>
             <TableHead className="hidden xl:table-cell">From</TableHead>
             <TableHead className="hidden md:table-cell">To</TableHead>
             <TableHead className="hidden sm:table-cell">Ship date</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className={cn("text-right", STICKY_ACTIONS)}>
+            <TableHead sticky="right" className="text-right">
               Action
             </TableHead>
           </TableRow>
@@ -132,7 +125,7 @@ export function RequestsTable({
                   deletingId === request.id && "opacity-50",
                 )}
               >
-                <TableCell className="max-w-40 sm:max-w-none">
+                <TableCell sticky="left" className="max-w-40 sm:max-w-none">
                   <Link
                     href={`/consignments/request/${request.id}`}
                     className="truncate font-medium text-foreground hover:text-primary hover:underline"
@@ -176,7 +169,7 @@ export function RequestsTable({
                   </div>
                 </TableCell>
 
-                <TableCell className={cn("text-right", STICKY_ACTIONS)}>
+                <TableCell sticky="right" className="text-right">
                   <div className="flex items-center justify-end gap-0.5">
                     <Button variant="ghost" size="icon-sm" asChild>
                       <Link

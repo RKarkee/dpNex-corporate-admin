@@ -37,9 +37,6 @@ import {
 /** Tighter gutters below `sm`, so the visible columns fit a 375px screen. */
 const TABLE_DENSITY = "[&_td]:px-2 [&_th]:px-2 sm:[&_td]:px-4 sm:[&_th]:px-4";
 
-const STICKY_ACTIONS =
-  "sticky right-0 border-l border-border/70 bg-inherit sm:static sm:border-l-0";
-
 const COLUMNS = 7;
 
 /**
@@ -74,13 +71,13 @@ export function TicketsTable({
       <Table className={TABLE_DENSITY}>
         <TableHeader>
           <TableRow className="bg-card hover:bg-transparent">
-            <TableHead>Ticket</TableHead>
+            <TableHead sticky="left">Ticket</TableHead>
             <TableHead className="hidden lg:table-cell">Category</TableHead>
             <TableHead className="hidden sm:table-cell">Priority</TableHead>
             <TableHead className="hidden xl:table-cell">Owner</TableHead>
             <TableHead className="hidden md:table-cell">Opened</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className={cn("text-right", STICKY_ACTIONS)}>
+            <TableHead sticky="right" className="text-right">
               Action
             </TableHead>
           </TableRow>
@@ -102,7 +99,7 @@ export function TicketsTable({
                 key={ticket.id}
                 className={cn("bg-card", pending && "opacity-50")}
               >
-                <TableCell className="max-w-48 sm:max-w-none">
+                <TableCell sticky="left" className="max-w-48 sm:max-w-none">
                   <Link
                     href={`/support-tickets/${ticket.id}`}
                     className="truncate font-medium text-foreground hover:text-primary hover:underline"
@@ -149,7 +146,7 @@ export function TicketsTable({
                   <TicketStatusBadge ticket={ticket} />
                 </TableCell>
 
-                <TableCell className={cn("text-right", STICKY_ACTIONS)}>
+                <TableCell sticky="right" className="text-right">
                   <div className="flex items-center justify-end gap-0.5">
                     {ticket.consignment_id ? (
                       <Button variant="ghost" size="icon-sm" asChild>

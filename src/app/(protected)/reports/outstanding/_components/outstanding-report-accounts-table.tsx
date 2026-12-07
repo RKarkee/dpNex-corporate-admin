@@ -38,7 +38,7 @@ export function OutstandingReportAccountsTable({ accounts }: { accounts: Outstan
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{dimension || "Account"}</TableHead>
+                <TableHead sticky="left">{dimension || "Account"}</TableHead>
                 {series.map((column) => (
                   <TableHead key={column.key} className="text-right">
                     {column.label}
@@ -49,7 +49,7 @@ export function OutstandingReportAccountsTable({ accounts }: { accounts: Outstan
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.key}>
-                  <TableCell className="font-medium text-foreground">{row.label}</TableCell>
+                  <TableCell sticky="left" className="font-medium text-foreground">{row.label}</TableCell>
                   {series.map((column) => (
                     <TableCell key={column.key} className="text-right tabular-nums">
                       {formatTileValue(row[column.key] as number | string | null | undefined, column.format)}

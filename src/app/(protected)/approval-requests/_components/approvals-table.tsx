@@ -33,13 +33,6 @@ import { ApprovalStatusBadge, ApprovalTypeBadge } from "./approval-badges";
 /** Tighter gutters below `sm`, so the visible columns fit a 375px screen. */
 const TABLE_DENSITY = "[&_td]:px-2 [&_th]:px-2 sm:[&_td]:px-4 sm:[&_th]:px-4";
 
-/**
- * The last column, pinned right below `sm`. `bg-inherit` so the row still owns
- * the background and hover reaches the pinned cell.
- */
-const STICKY_ACTIONS =
-  "sticky right-0 border-l border-border/70 bg-inherit sm:static sm:border-l-0";
-
 const COLUMNS = 6;
 
 export interface ApprovalsTableProps {
@@ -62,12 +55,12 @@ export function ApprovalsTable({
       <Table className={TABLE_DENSITY}>
         <TableHeader>
           <TableRow className="bg-card hover:bg-transparent">
-            <TableHead>Request</TableHead>
+            <TableHead sticky="left">Request</TableHead>
             <TableHead className="hidden md:table-cell">Type</TableHead>
             <TableHead className="hidden sm:table-cell">Asking for</TableHead>
             <TableHead className="hidden lg:table-cell">Requested</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className={cn("text-right", STICKY_ACTIONS)}>
+            <TableHead sticky="right" className="text-right">
               Action
             </TableHead>
           </TableRow>
@@ -91,7 +84,7 @@ export function ApprovalsTable({
                 // inherit — without it the scrolled rows show through.
                 className={cn("bg-card", pending && "opacity-50")}
               >
-                <TableCell className="max-w-44 sm:max-w-none">
+                <TableCell sticky="left" className="max-w-44 sm:max-w-none">
                   <Link
                     href={`/approval-requests/${request.id}`}
                     className="truncate font-medium text-foreground hover:text-primary hover:underline"
@@ -124,7 +117,7 @@ export function ApprovalsTable({
                   <ApprovalStatusBadge request={request} />
                 </TableCell>
 
-                <TableCell className={cn("text-right", STICKY_ACTIONS)}>
+                <TableCell sticky="right" className="text-right">
                   <div className="flex items-center justify-end gap-0.5">
                     <Button variant="ghost" size="icon-sm" asChild>
                       <Link

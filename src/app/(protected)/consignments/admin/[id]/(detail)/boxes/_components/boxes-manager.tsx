@@ -132,8 +132,9 @@ export function BoxesManager({ consignmentId }: BoxesManagerProps) {
               <TableRow className="bg-card hover:bg-transparent">
                 {/* No header text: the column holds the expand toggle, and a
                     label for it would be read out on every row. */}
-                <TableHead className="w-10" />
-                <TableHead>Box</TableHead>
+                {/* 40px exactly (px-2 + 24px button) — Box is pinned at left-10 after it. */}
+                <TableHead sticky="left" className="w-10 min-w-10 px-2" />
+                <TableHead sticky="left" className="left-10">Box</TableHead>
                 <TableHead>Weight</TableHead>
                 <TableHead className="hidden lg:table-cell">Volumetric</TableHead>
                 <TableHead className="hidden xl:table-cell">L × W × H</TableHead>
@@ -141,7 +142,7 @@ export function BoxesManager({ consignmentId }: BoxesManagerProps) {
                 <TableHead className="hidden lg:table-cell">Qty code</TableHead>
                 <TableHead className="hidden md:table-cell">HS code</TableHead>
                 <TableHead>Declared</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead sticky="right" className="text-right">Action</TableHead>
               </TableRow>
             </TableHeader>
 
@@ -166,7 +167,7 @@ export function BoxesManager({ consignmentId }: BoxesManagerProps) {
                   return (
                     <React.Fragment key={boxId}>
                       <TableRow className="bg-card">
-                        <TableCell>
+                        <TableCell sticky="left" className="w-10 min-w-10 px-2">
                           <button
                             type="button"
                             onClick={() => toggle(boxId)}
@@ -186,7 +187,7 @@ export function BoxesManager({ consignmentId }: BoxesManagerProps) {
                           </button>
                         </TableCell>
 
-                        <TableCell className="font-medium text-foreground">
+                        <TableCell sticky="left" className="left-10 font-medium text-foreground">
                           {box.box_no}
                           <p className="text-xs font-normal text-muted-foreground">
                             {box.items?.length ?? 0} item
@@ -217,7 +218,7 @@ export function BoxesManager({ consignmentId }: BoxesManagerProps) {
                           {show(box.declared_value)} {box.declared_currency ?? ""}
                         </TableCell>
 
-                        <TableCell className="text-right">
+                        <TableCell sticky="right" className="text-right">
                           <div className="flex items-center justify-end gap-0.5">
                             {/* Passes the id, not the row — the dialog fetches
                                 `…/boxes/{boxId}` for itself. */}

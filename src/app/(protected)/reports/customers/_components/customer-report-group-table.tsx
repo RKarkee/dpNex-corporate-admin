@@ -45,7 +45,7 @@ export function CustomerReportGroupTable({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{dimension || "Category"}</TableHead>
+                <TableHead sticky="left">{dimension || "Category"}</TableHead>
                 {series.map((column) => (
                   <TableHead key={column.key} className="text-right">
                     {column.label}
@@ -56,7 +56,7 @@ export function CustomerReportGroupTable({
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.key}>
-                  <TableCell className="font-medium text-foreground">{row.label}</TableCell>
+                  <TableCell sticky="left" className="font-medium text-foreground">{row.label}</TableCell>
                   {series.map((column) => (
                     <TableCell key={column.key} className="text-right tabular-nums">
                       {formatTileValue(row[column.key] as number | string | null | undefined, column.format)}

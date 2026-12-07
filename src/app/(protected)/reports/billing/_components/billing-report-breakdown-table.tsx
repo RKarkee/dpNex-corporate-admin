@@ -51,7 +51,7 @@ export function BillingReportBreakdownTable({ rows }: { rows: BillingReportBreak
             <TableHeader>
               <TableRow>
                 {columns.map((column) => (
-                  <TableHead key={column} className={column === "label" || column === "key" ? undefined : "text-right"}>
+                  <TableHead sticky="left" key={column} className={column === "label" || column === "key" ? undefined : "text-right"}>
                     {column.replace(/[_-]+/g, " ")}
                   </TableHead>
                 ))}
@@ -61,7 +61,7 @@ export function BillingReportBreakdownTable({ rows }: { rows: BillingReportBreak
               {rows.map((row, index) => (
                 <TableRow key={String(row.key ?? row.label ?? index)}>
                   {columns.map((column) => (
-                    <TableCell
+                    <TableCell sticky="left"
                       key={column}
                       className={
                         column === "label" || column === "key"

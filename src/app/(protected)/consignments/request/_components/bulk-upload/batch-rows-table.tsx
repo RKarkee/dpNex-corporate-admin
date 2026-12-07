@@ -1,6 +1,6 @@
 "use client";
 
-import type * as React from "react";
+import * as React from "react";
 
 import { Badge } from "@/shared/components/ui/badge";
 import {
@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
+import { useTableScrollEdges } from "@/shared/components/ui/use-table-scroll-edges";
 import { cn } from "@/shared/lib/utils";
 
 import { formatAnyValue, humanize, statusTone } from "./bulk-upload-format";
@@ -38,6 +39,19 @@ interface BatchRowsTableProps {
 }
 
 export function BatchRowsTable({ rows, scrollRef, children }: BatchRowsTableProps) {
+  // This box is the horizontal scroller too, so the first column (row number)
+  // pins to its left edge — the box needs the scroll-edge flags for that.
+  const boxRef = React.useRef<HTMLDivElement>(null);
+  useTableScrollEdges(boxRef);
+  const setBox = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      boxRef.current = node;
+      if (typeof scrollRef === "function") scrollRef(node);
+      else if (scrollRef) scrollRef.current = node;
+    },
+    [scrollRef],
+  );
+
   const keys: string[] = [];
   for (const row of rows.slice(0, 50)) {
     for (const key of Object.keys(row)) if (!keys.includes(key) && !HIDDEN.has(key)) keys.push(key);
@@ -48,14 +62,19 @@ export function BatchRowsTable({ rows, scrollRef, children }: BatchRowsTableProp
   ];
 
   return (
-    <div ref={scrollRef} className="max-h-[28rem] overflow-auto">
+    <div ref={setBox} className="group/table isolate max-h-[28rem] overflow-auto">
       <table className="w-full min-w-[720px] caption-bottom text-sm">
       <TableHeader>
         <TableRow>
-          {columns.map((key) => (
+          {columns.map((key, index) => (
             <TableHead
               key={key}
-              className="sticky top-0 z-10 whitespace-nowrap bg-card shadow-[inset_0_-1px_0] shadow-border"
+              sticky={index === 0 ? "left" : undefined}
+              className={cn(
+                "sticky top-0 z-10 whitespace-nowrap bg-card shadow-[inset_0_-1px_0] shadow-border",
+                // The corner cell is pinned both ways and sits above both.
+                index === 0 && "z-20",
+              )}
             >
               {humanize(key)}
             </TableHead>
@@ -65,11 +84,12 @@ export function BatchRowsTable({ rows, scrollRef, children }: BatchRowsTableProp
       <TableBody>
         {rows.map((row, index) => (
           <TableRow key={String(row.id ?? index)} className="align-top">
-            {columns.map((key) => {
+            {columns.map((key, columnIndex) => {
               const value = row[key];
+              const sticky = columnIndex === 0 ? "left" : undefined;
               if (key === "status" && typeof value === "string") {
                 return (
-                  <TableCell key={key} className="whitespace-nowrap">
+                  <TableCell key={key} sticky={sticky} className="whitespace-nowrap">
                     <Badge variant="outline" className={statusTone(value)}>
                       {humanize(value.toLowerCase())}
                     </Badge>
@@ -80,6 +100,7 @@ export function BatchRowsTable({ rows, scrollRef, children }: BatchRowsTableProp
               return (
                 <TableCell
                   key={key}
+                  sticky={sticky}
                   className={cn(
                     "max-w-[360px] whitespace-normal break-words",
                     text === "—"

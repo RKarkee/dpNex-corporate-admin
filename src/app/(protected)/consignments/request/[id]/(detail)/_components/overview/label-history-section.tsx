@@ -75,8 +75,13 @@ export function LabelHistorySection({ request }: { request: ConsignmentRequestDe
           <Table className="min-w-[720px]">
             <TableHeader>
               <TableRow>
-                {HEADERS.map((header) => (
-                  <TableHead key={header} className="whitespace-nowrap">
+                {HEADERS.map((header, index) => (
+                  <TableHead
+                    key={header}
+                    // Version pinned left, Actions pinned right.
+                    sticky={index === 0 ? "left" : index === HEADERS.length - 1 ? "right" : undefined}
+                    className="whitespace-nowrap"
+                  >
                     {header}
                   </TableHead>
                 ))}
@@ -88,7 +93,7 @@ export function LabelHistorySection({ request }: { request: ConsignmentRequestDe
                 const busy = file.busyId === label.id;
                 return (
                   <TableRow key={label.id}>
-                    <TableCell className="whitespace-nowrap">
+                    <TableCell sticky="left" className="whitespace-nowrap">
                       <span className="font-medium">v{label.version}</span>
                       {label.is_current ? <Badge className="ml-2">Current</Badge> : null}
                     </TableCell>
@@ -110,7 +115,7 @@ export function LabelHistorySection({ request }: { request: ConsignmentRequestDe
                     <TableCell className="whitespace-nowrap">
                       {formatDateTime(label.generated_at ?? label.created_at)}
                     </TableCell>
-                    <TableCell>
+                    <TableCell sticky="right">
                       <div className="flex gap-1">
                         <Button
                           size="icon"
