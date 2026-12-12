@@ -129,6 +129,7 @@ export function UserForm({
   // inputs stay uncontrolled; this copy only drives the checklist.
   const rules = usePasswordRules();
   const [passwordValue, setPasswordValue] = React.useState("");
+  const [confirmationValue, setConfirmationValue] = React.useState("");
   const [policyError, setPolicyError] = React.useState<string | null>(null);
 
   const roles = useQuery(rolesQuery);
@@ -285,13 +286,14 @@ export function UserForm({
                   (fieldTexts(error, "password").length ? fieldTexts(error, "password").join(" ") : undefined)
                 }
               />
-              <PasswordChecklist value={passwordValue} />
+              <PasswordChecklist value={passwordValue} confirmation={confirmationValue} />
             </div>
             <PasswordField
               name="password_confirmation"
               label="Confirm password"
               required
               autoComplete="new-password"
+              onChange={(event) => setConfirmationValue(event.target.value)}
               error={passwordError ?? fieldError("password_confirmation")}
             />
             {/* <FormSelect

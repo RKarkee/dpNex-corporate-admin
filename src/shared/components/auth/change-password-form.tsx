@@ -290,7 +290,7 @@ export function ChangePasswordForm({
           autoComplete="new-password"
           invalid={passwordProblems.length > 0}
         />
-        <PasswordChecklist value={password} />
+        <PasswordChecklist value={password} confirmation={confirmation} />
         {passwordProblems.map((text) => (
           <p key={text} className="text-xs text-destructive">
             {text}
