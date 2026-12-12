@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 
 import { isApiError } from "@/shared/api/errors";
 import { login, type LoginCredentials } from "@/shared/api/services/auth.service";
+import { useAuthStore } from "@/shared/auth/auth-store";
 import { displayName, type LoginSession } from "@/shared/auth/types";
 import { toast } from "@/shared/components/toast";
 
@@ -31,6 +32,20 @@ export function useLogin(next?: string) {
 
       // The cookie is already written — `setSession` does it synchronously —
       // so `proxy.ts` sees a session on this very navigation.
+      //
+      // PW-09 / PW-02 first: an unverified address or a forced password
+      // change goes to its screen, not the dashboard. The button in the
+      // verification email comes back here as `next=/email-verification?url=…`
+      // — keep it, so the link still verifies after signing in.
+      const gate = useAuthStore.getState().gate ?? session.gate;
+      if (gate === "verify-email") {
+        router.replace(next?.startsWith("/email-verification") ? next : "/email-verification");
+        return;
+      }
+      if (gate === "password") {
+        router.replace("/change-password");
+        return;
+      }
       router.replace(next ?? "/dashboard");
     },
 

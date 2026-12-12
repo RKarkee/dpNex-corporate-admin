@@ -12,6 +12,7 @@ import { PageHeader } from "@/shared/components/page-header";
 import { Button } from "@/shared/components/ui/button";
 import { ConfirmDialog } from "@/shared/components/ui/confirm-dialog";
 
+import { ResetPasswordAction } from "../_components/reset-password-dialog";
 import { UserDetail, UserDetailSkeleton } from "./_components/user-detail";
 import { UserNotFound } from "./_components/user-not-found";
 import { useDeleteUser } from "../_hooks/use-delete-user";
@@ -69,6 +70,9 @@ export default function UserDetailPage({
                 <span className="hidden sm:inline">Edit user</span>
               </Link>
             </Button>
+
+            {/* PW-06 — hidden on your own account and without the permission. */}
+            {user ? <ResetPasswordAction user={user} className="flex-1 sm:flex-none" /> : null}
 
             <Button
               variant="destructive"

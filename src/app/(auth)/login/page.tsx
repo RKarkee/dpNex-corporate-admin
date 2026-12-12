@@ -17,11 +17,13 @@ const highlights = [
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; expired?: string }>;
+  searchParams: Promise<{ next?: string; expired?: string; reset?: string }>;
 }) {
   const params = await searchParams;
   const next = safeNext(params.next);
   const expired = params.expired === "1";
+  // Back from forgot password (PW-03): every device was signed out.
+  const reset = params.reset === "1";
 
   return (
     <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl bg-card shadow-[0_24px_70px_-30px_rgb(15_23_42/0.45)] lg:grid-cols-2">
@@ -65,6 +67,15 @@ export default async function LoginPage({
               Access your cargo management dashboard
             </p>
           </div>
+
+          {reset ? (
+            <p
+              role="status"
+              className="mb-5 rounded-lg border border-success-border bg-success-surface px-3 py-2 text-sm text-success"
+            >
+              Your password has been reset. Please sign in with your new password.
+            </p>
+          ) : null}
 
           {expired ? (
             <p

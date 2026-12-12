@@ -30,6 +30,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   const hasToken = useAuthStore((state) => Boolean(state.token));
   const expiresAt = useAuthStore((state) => state.expiresAt);
+  const gate = useAuthStore((state) => state.gate);
   const clear = useAuthStore((state) => state.clear);
 
   // Expiry is checked here, not in the render body: `Date.now()` during render
@@ -67,8 +68,16 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }, [hydrated, hasToken, clear, router]);
 
-  // Waiting on localStorage, or the redirect above is already in flight.
-  if (!hydrated || !hasToken) {
+  // PW-09 / PW-02: the API refuses this session until the email is verified
+  // or the forced password change is done. Those screens live outside the
+  // shell (no sidebar or bell, whose calls would all be refused).
+  React.useEffect(() => {
+    if (!hydrated || !hasToken || !gate) return;
+    router.replace(gate === "verify-email" ? "/email-verification" : "/change-password");
+  }, [hydrated, hasToken, gate, router]);
+
+  // Waiting on localStorage, or a redirect above is already in flight.
+  if (!hydrated || !hasToken || gate) {
     return (
       <div
         role="status"

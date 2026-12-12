@@ -5,13 +5,16 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
-import { isApiError } from "@/shared/api/errors";
+import { fieldTexts, isApiError } from "@/shared/api/errors";
 import { rolesQuery } from "@/shared/api/services/roles.service";
 import type { User, YesNo } from "@/shared/auth/types";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { PasswordChecklist } from "@/shared/components/auth";
 import { useFileUrl } from "@/shared/hooks/use-file-url";
+import { usePasswordRules } from "@/shared/hooks/use-password-rules";
+import { missingRulesText } from "@/shared/lib/password-rules";
 
 import {
   FormField,
@@ -122,6 +125,11 @@ export function UserForm({
   const [roleIds, setRoleIds] = React.useState<number[]>(() => roleIdsOf(user));
   const [image, setImage] = React.useState<File | null>(null);
   const [passwordError, setPasswordError] = React.useState<string | null>(null);
+  // The password policy (`GET /password-policy`) as a live checklist. The
+  // inputs stay uncontrolled; this copy only drives the checklist.
+  const rules = usePasswordRules();
+  const [passwordValue, setPasswordValue] = React.useState("");
+  const [policyError, setPolicyError] = React.useState<string | null>(null);
 
   const roles = useQuery(rolesQuery);
 
@@ -160,9 +168,17 @@ export function UserForm({
     const password = String(form.get("password") ?? "");
     const confirmation = String(form.get("password_confirmation") ?? "");
 
-    if (!isEdit && password !== confirmation) {
-      setPasswordError("The two passwords do not match.");
-      return;
+    if (!isEdit) {
+      const missing = missingRulesText(rules, password);
+      setPolicyError(missing);
+      if (missing) {
+        document.getElementById("password")?.focus();
+        return;
+      }
+      if (password !== confirmation) {
+        setPasswordError("The two passwords do not match.");
+        return;
+      }
     }
     setPasswordError(null);
 
@@ -252,20 +268,29 @@ export function UserForm({
             title="Account and security"
             description="The credentials they will sign in with."
           >
-            <PasswordField
-              name="password"
-              label="Password"
-              required
-              minLength={8}
-              autoComplete="new-password"
-              hint="At least 8 characters"
-              error={fieldError("password")}
-            />
+            <div>
+              <PasswordField
+                name="password"
+                label="Password"
+                required
+                autoComplete="new-password"
+                onChange={(event) => {
+                  setPasswordValue(event.target.value);
+                  if (policyError) setPolicyError(null);
+                }}
+                // Every server text, not only the first ("…10 characters",
+                // "…one symbol").
+                error={
+                  policyError ??
+                  (fieldTexts(error, "password").length ? fieldTexts(error, "password").join(" ") : undefined)
+                }
+              />
+              <PasswordChecklist value={passwordValue} />
+            </div>
             <PasswordField
               name="password_confirmation"
               label="Confirm password"
               required
-              minLength={8}
               autoComplete="new-password"
               error={passwordError ?? fieldError("password_confirmation")}
             />

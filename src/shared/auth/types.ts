@@ -153,7 +153,14 @@ export interface User {
   roles?: Role[];
   permissions?: PermissionMap;
 
+  /** `null` = not verified yet: the API refuses almost every call (PW-09). */
   email_verified_at?: string | null;
+  /**
+   * PW-02: an administrator reset the password. Every call except `/me`,
+   * `/logout` and the password-change calls answers 403 until it is changed.
+   * Returned by `POST /login` (in `data`) and `GET /me`.
+   */
+  must_change_password?: boolean;
   last_login_at?: string | null;
   image?: string | null;
   image_thumbnail?: string | null;
@@ -166,6 +173,8 @@ export interface LoginResponseData {
   token: string;
   user: User;
   corporates: Corporate[];
+  /** Present when an administrator reset the password with "must change". */
+  must_change_password?: boolean;
 }
 
 /** The normalised login response. Hydrates `useAuthStore`. */
@@ -174,6 +183,8 @@ export interface LoginSession {
   user: User;
   corporates: Corporate[];
   activeCorporateCode: string | null;
+  /** The screen the user must pass before the app (PW-09 first, then PW-02). */
+  gate?: "verify-email" | "password" | null;
 }
 
 /** Lets the UI react to *why* a sign-in failed, not just that it did. */
@@ -187,6 +198,14 @@ export type LoginFailureCode =
 /* -------------------------------------------------------------------------- */
 /* Gates                                                                      */
 /* -------------------------------------------------------------------------- */
+
+/** Which gate, if any, a user object puts the session behind. Verify first. */
+export function gateOf(user: Pick<User, "email_verified_at" | "must_change_password"> | null | undefined) {
+  if (!user) return null;
+  if (user.email_verified_at === null) return "verify-email" as const;
+  if (user.must_change_password) return "password" as const;
+  return null;
+}
 
 /** The portal is corporate-only; every other user type belongs elsewhere. */
 export const REQUIRED_USER_TYPE = "CRP";

@@ -239,3 +239,48 @@ export function preferredMessage(
     upstream,
   };
 }
+
+/* -------------------------------------------------------------------------- */
+/* Password & email-verification flows                                        */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Every text the server gave for one field, in order — the list shown under a
+ * new-password field ("at least 10 characters", "one symbol", …).
+ */
+export function fieldTexts(error: unknown, field: string): string[] {
+  return isApiError(error) ? (error.fieldErrors?.[field] ?? []) : [];
+}
+
+/**
+ * Seconds to wait after a 429: `errors.retry_after` (the `Retry-After` header
+ * carries the same number). `null` when the answer is not a rate limit.
+ */
+export function retryAfterOf(error: unknown): number | null {
+  if (!isApiError(error) || error.status !== 429) return null;
+  const errors = isRecord(error.payload) ? error.payload.errors : undefined;
+  const value = isRecord(errors) ? Number(errors.retry_after) : NaN;
+  return Number.isFinite(value) && value > 0 ? Math.ceil(value) : 60;
+}
+
+/**
+ * The two 403s that are not a refused action but a refused *session*:
+ *  - `verify-email` — "Your email address is not verified." (PW-09)
+ *  - `password`     — `errors.error: "password_change_required"` (PW-02)
+ * Every call except a handful answers one of these until the user acts.
+ */
+export type SessionGate = "verify-email" | "password";
+
+export function sessionGateOf(error: unknown): SessionGate | null {
+  if (!isApiError(error) || error.status !== 403) return null;
+  const payload = isRecord(error.payload) ? error.payload : {};
+  const errors = isRecord(payload.errors) ? payload.errors : {};
+  const code = typeof errors.error === "string" ? errors.error : "";
+  const message = typeof payload.message === "string" ? payload.message : "";
+
+  if (code === "password_change_required" || errors.must_change_password === true) {
+    return "password";
+  }
+  if (/email address is not verified/i.test(`${message} ${code}`)) return "verify-email";
+  return null;
+}

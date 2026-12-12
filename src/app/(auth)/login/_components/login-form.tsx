@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
-import { Checkbox } from "@/shared/components/ui/checkbox";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 
@@ -21,7 +21,6 @@ export function LoginForm({ next }: { next?: string }) {
     mutate({
       email: String(form.get("email") ?? ""),
       password: String(form.get("password") ?? ""),
-      remember: form.get("remember") === "on",
     });
   }
 
@@ -66,19 +65,10 @@ export function LoginForm({ next }: { next?: string }) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Checkbox id="remember" name="remember" />
-          <Label htmlFor="remember" className="font-normal text-muted-foreground">
-            Remember me
-          </Label>
-        </div>
-        <button
-          type="button"
-          className="text-sm font-medium text-primary transition-opacity hover:opacity-80"
-        >
+      <div className="flex items-center justify-end">
+        <Link href="/forgot-password" className="text-sm font-medium text-primary hover:underline">
           Forgot password?
-        </button>
+        </Link>
       </div>
 
       {error ? (

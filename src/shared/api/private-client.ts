@@ -1,8 +1,8 @@
-import { getActiveCorporateCode, getAuthToken } from "@/shared/auth/auth-store";
+import { getActiveCorporateCode, getAuthToken, useAuthStore } from "@/shared/auth/auth-store";
 import { toast } from "@/shared/components/toast/toast";
 import { API_BASE_URL } from "@/shared/config/env";
 
-import { ApiError } from "./errors";
+import { ApiError, sessionGateOf } from "./errors";
 import { createApiClient, requestConfigOf } from "./http/create-client";
 import { IS_DEV_LOGGING, logError, logRequest, logResponse } from "./http/logger";
 
@@ -120,6 +120,15 @@ axios.interceptors.response.use(undefined, (error: unknown) => {
   if (error.isUnauthorized && !requestConfig?.app?.skipAuthRedirect) {
     toast.error("Your session has ended. Please sign in again.");
     void abandonSession();
+    throw error;
+  }
+
+  // PW-02 / PW-09: not a refused action but a refused session. The store's
+  // gate sends the user to the screen that clears it; a toast per call (the
+  // sidebar, the bell and the page all fire at once) would only be noise.
+  const gate = sessionGateOf(error);
+  if (gate) {
+    if (useAuthStore.getState().token) useAuthStore.getState().setGate(gate);
     throw error;
   }
 

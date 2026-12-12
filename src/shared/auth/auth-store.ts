@@ -14,6 +14,12 @@ import { clearAuthCookies, persistAuthCookies } from "./token-storage";
 import type { Corporate, LoginSession, User } from "./types";
 
 /**
+ * PW-09 / PW-02 — the API refuses this session until the email is verified
+ * (`verify-email`) or the forced password change is done (`password`).
+ */
+export type SessionGate = "verify-email" | "password";
+
+/**
  * The whole login response, kept for the life of the session.
  *
  * `privateApiClient`'s request interceptor reads `token` from here on every
@@ -34,6 +40,8 @@ interface AuthState {
   /** Epoch ms past which the session is treated as dead. Our policy — the API
    *  issues no `exp` and no refresh token. */
   expiresAt: number | null;
+  /** Set from login, `/me` and any gate 403; cleared once the user acts. */
+  gate: SessionGate | null;
 
   setSession: (session: LoginSession, remember?: boolean) => void;
   setActiveCorporate: (code: string) => void;
@@ -42,6 +50,7 @@ interface AuthState {
   /** Refreshes the user after a profile edit without touching the rest. */
   patchUser: (patch: Partial<User>) => void;
   clear: () => void;
+  setGate: (gate: SessionGate | null) => void;
 
   isAuthenticated: () => boolean;
 }
@@ -80,6 +89,7 @@ function emptyState() {
     activeCorporateCode: null,
     loggedInAt: null,
     expiresAt: null,
+    gate: null,
   } satisfies Pick<
     AuthState,
     | "token"
@@ -88,6 +98,7 @@ function emptyState() {
     | "activeCorporateCode"
     | "loggedInAt"
     | "expiresAt"
+    | "gate"
   >;
 }
 
@@ -117,6 +128,7 @@ export const useAuthStore = create<AuthState>()(
           activeCorporateCode,
           loggedInAt: Date.now(),
           expiresAt: Date.now() + maxAge * 1000,
+          gate: session.gate ?? null,
         });
       },
 
@@ -185,6 +197,10 @@ export const useAuthStore = create<AuthState>()(
         purgeAuthStorage();
       },
 
+      setGate: (gate) => {
+        if (get().gate !== gate) set({ gate });
+      },
+
       isAuthenticated: () => {
         const { token, expiresAt } = get();
         if (!token) return false;
@@ -207,6 +223,7 @@ export const useAuthStore = create<AuthState>()(
         activeCorporateCode: state.activeCorporateCode,
         loggedInAt: state.loggedInAt,
         expiresAt: state.expiresAt,
+        gate: state.gate,
       }),
       // A tab left open overnight rehydrates a token that has already lapsed;
       // drop it here rather than firing a request that is certain to 401.

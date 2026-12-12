@@ -7,6 +7,7 @@ import {
   permissionsFromRoles,
 } from "@/shared/auth/permissions";
 import {
+  gateOf,
   isCorporateUser,
   isDisabled,
   type Corporate,
@@ -131,11 +132,16 @@ export async function login(credentials: LoginCredentials): Promise<LoginSession
     throw new ApiError(403, LOGIN_ERRORS.noCorporate, { payload: data });
   }
 
+  // PW-09 / PW-02: the login answer is where both gates first show —
+  // `user.email_verified_at: null`, `data.must_change_password: true`.
+  if (data.must_change_password) user.must_change_password = true;
+
   const session: LoginSession = {
     token: data.token,
     user,
     corporates,
     activeCorporateCode,
+    gate: gateOf(user),
   };
 
   // Writes the token and the whole login response into the store, and mirrors
@@ -177,12 +183,42 @@ export async function hydratePermissions(signal?: AbortSignal): Promise<void> {
     ...(permissions ? { permissions } : {}),
   });
 
+  // `/me` is the authority on both gates (an unverified user never gets here:
+  // `/me` itself answers 403, and the client's interceptor sets that gate).
+  useAuthStore.getState().setGate(gateOf(fresh));
+
   // `/me` returns one fully-populated `corporate` where login gave a thin
   // `{ corp_code, name }`. Upgrading the stored copy means anything reading
   // credit limits or KYC status gets the real record.
   if (fresh.corporate?.corp_code) {
     useAuthStore.getState().upsertCorporate(fresh.corporate);
   }
+}
+
+/**
+ * Signs out: revokes the token on the server (`POST /logout`), then clears
+ * every local copy.
+ *
+ * The revoke is fire-and-forget with the token passed explicitly — the store
+ * is cleared in the same tick, before the request interceptor would read it.
+ * Offline, or a token that already expired: the local sign-out still applies.
+ * `/logout` stays open during a forced password change (PW-02).
+ */
+export function logout(): void {
+  const { token, activeCorporateCode } = useAuthStore.getState();
+  if (token) {
+    void privateApiClient
+      .post("/logout", undefined, {
+        silent: true,
+        skipAuthRedirect: true,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ...(activeCorporateCode ? { "X-Corporate-Code": activeCorporateCode } : {}),
+        },
+      })
+      .catch(() => {});
+  }
+  clearLocalSession();
 }
 
 /**
@@ -196,10 +232,9 @@ export async function hydratePermissions(signal?: AbortSignal): Promise<void> {
  *   3. the cookies      — or `proxy.ts` keeps waving the user through
  *   4. the query cache  — handled by the caller, which owns the QueryClient
  *
- * The API exposes no revoke endpoint, so the token stays valid upstream until
- * it expires. This drops our copy of it.
+ * The server-side revoke is `logout()` above; this drops our copy.
  */
-export function logout(): void {
+function clearLocalSession(): void {
   // Cookies, in-memory state, and every `dpnex.auth*` key in local and session
   // storage — see the comment on `clear()` for why the order inside it matters.
   useAuthStore.getState().clear();
@@ -224,7 +259,6 @@ export function fetchCurrentUser(signal?: AbortSignal): Promise<User> {
   });
 }
 
-/** Public endpoint — no session exists at this point. */
-export async function requestPasswordReset(email: string): Promise<void> {
-  await publicApiClient.post("/forgot-password", { email });
-}
+// Forgot password for corporate users is by emailed code (PW-03):
+// see `password.service.ts`. The old link flow (`/forgot-password`) is for
+// external customers and is not used by this portal.

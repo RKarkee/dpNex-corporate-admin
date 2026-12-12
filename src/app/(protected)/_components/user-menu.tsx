@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Settings, User as UserIcon } from "lucide-react";
+import { KeyRound, LogOut, User as UserIcon } from "lucide-react";
 
 import { useSession } from "@/shared/auth/session-context";
 import { logout } from "@/shared/api/services/auth.service";
@@ -40,7 +40,8 @@ export function UserMenu() {
   function handleLogout() {
     setSigningOut(true);
 
-    // Token, store, localStorage and cookies.
+    // Revokes the token on the server (POST /logout), then clears the store,
+    // localStorage and cookies.
     logout();
 
     // Otherwise the next user on this machine sees the previous one's cached lists.
@@ -92,9 +93,11 @@ export function UserMenu() {
               Profile
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem>
-            <Settings />
-            Settings
+          <DropdownMenuItem asChild>
+            <Link href="/account/password">
+              <KeyRound />
+              Change password
+            </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem

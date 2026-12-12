@@ -2,12 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, KeyRound } from "lucide-react";
 
 import { RequirePermission } from "@/shared/auth/require-permission";
 import { PageHeader } from "@/shared/components/page-header";
+import { useOptionalSession } from "@/shared/auth/session-context";
 import { Button } from "@/shared/components/ui/button";
+import { Card } from "@/shared/components/ui/card";
 
+import { ResetPasswordAction, useCanResetPassword } from "../../_components/reset-password-dialog";
 import { UserForm, type UserFormValues } from "../../_components/user-form";
 import { useUpdateUser } from "../../_hooks/use-update-user";
 import { useUser } from "../../_hooks/use-user";
@@ -25,6 +28,9 @@ export default function EditUserPage({
 
   const query = useUser(valid ? userId : undefined);
   const updateUser = useUpdateUser(userId);
+  const signedIn = useOptionalSession();
+  const isSelf = signedIn?.id === userId;
+  const canReset = useCanResetPassword(query.data);
 
   function handleSubmit(values: UserFormValues) {
     updateUser.mutate({
@@ -72,6 +78,36 @@ export default function EditUserPage({
           onSubmit={handleSubmit}
           cancelHref={`/users/${userId}`}
         />
+
+        {/* Passwords are never part of the user update. A new one goes through
+            the reset endpoint (PW-06), which applies the password policy,
+            signs the user out everywhere and is audited — or, for your own
+            account, the change-password flow with an emailed code. Outside
+            the form so its button can never submit the update. */}
+        {query.data && (isSelf || canReset) ? (
+          <Card className="mt-6 p-6 sm:p-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-base font-semibold text-foreground">Account and security</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {isSelf
+                    ? "This is your own account. Change your password with your current password and an emailed code."
+                    : "Set a new password that meets the password policy, or email the user a temporary one. They are signed out everywhere."}
+                </p>
+              </div>
+              {isSelf ? (
+                <Button asChild className="shrink-0">
+                  <Link href="/account/password">
+                    <KeyRound className="size-4" />
+                    Change my password
+                  </Link>
+                </Button>
+              ) : (
+                <ResetPasswordAction user={query.data} className="shrink-0" />
+              )}
+            </div>
+          </Card>
+        ) : null}
       </div>
     </RequirePermission>
   );

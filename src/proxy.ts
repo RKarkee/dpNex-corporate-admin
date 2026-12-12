@@ -17,9 +17,16 @@ export const config = {
   ],
 };
 
+/** Signed-out pages: forgot password by code (PW-03). */
+const PUBLIC_PATHS = ["/forgot-password"];
+
 export default function proxy(request: NextRequest) {
   const { pathname, search, searchParams, origin } = request.nextUrl;
   const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
+
+  if (PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))) {
+    return NextResponse.next();
+  }
 
   if (pathname === "/login") {
     if (!hasSession) return NextResponse.next();
