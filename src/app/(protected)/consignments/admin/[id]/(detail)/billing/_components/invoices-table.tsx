@@ -2,6 +2,7 @@
 
 import { Card } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { billTypeLabel } from "@/shared/billing/invoice-lines";
 import {
   Table,
   TableBody,
@@ -52,6 +53,9 @@ export function InvoicesTable({ consignmentId, invoices }: InvoicesTableProps) {
             <TableRow key={invoice.id} className="bg-card">
               <TableCell sticky="left" className="max-w-40 sm:max-w-xs">
                 <p className="truncate font-medium text-foreground">{invoice.invoice_no}</p>
+                {billTypeLabel(invoice) ? (
+                  <p className="text-xs text-muted-foreground">{billTypeLabel(invoice)}</p>
+                ) : null}
                 <p className="text-xs text-muted-foreground md:hidden">
                   Issued {formatInvoiceDate(invoice.invoice_date)}
                 </p>

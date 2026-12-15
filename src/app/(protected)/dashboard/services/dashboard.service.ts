@@ -48,18 +48,6 @@ const ZERO_CONSIGNMENTS: DashboardConsignments = {
   declared_value: "0.00",
 };
 
-const ZERO_BILLING: DashboardBilling = {
-  invoice_count: 0,
-  gross_amount: "0.00",
-  discount_amount: "0.00",
-  tax_amount: "0.00",
-  net_amount: "0.00",
-  adjustments_amount: "0.00",
-  advance_amount: "0.00",
-  billed_amount: "0.00",
-  collected_amount: "0.00",
-  outstanding_amount: "0.00",
-};
 
 const ZERO_REQUESTS: DashboardRequests = {
   total: 0,
@@ -74,12 +62,6 @@ const ZERO_REQUESTS: DashboardRequests = {
   conversion_rate: 0,
 };
 
-const ZERO_COLLECTIONS: DashboardCollections = {
-  payment_count: 0,
-  received_amount: "0.00",
-  allocated_amount: "0.00",
-  unallocated_amount: "0.00",
-};
 
 /** Fills in the fields the dashboard dereferences directly, without inventing data. */
 function normalizeReport(raw: Record<string, unknown>): DashboardReport {
@@ -89,11 +71,12 @@ function normalizeReport(raw: Record<string, unknown>): DashboardReport {
     consignments: isRecord(raw.consignments)
       ? (raw.consignments as unknown as DashboardConsignments)
       : ZERO_CONSIGNMENTS,
-    billing: isRecord(raw.billing) ? (raw.billing as unknown as DashboardBilling) : ZERO_BILLING,
+    // Money blocks stay null when the API leaves them out (no financial rights).
+    billing: isRecord(raw.billing) ? (raw.billing as unknown as DashboardBilling) : null,
     requests: isRecord(raw.requests) ? (raw.requests as unknown as DashboardRequests) : ZERO_REQUESTS,
     collections: isRecord(raw.collections)
       ? (raw.collections as unknown as DashboardCollections)
-      : ZERO_COLLECTIONS,
+      : null,
     statuses: Array.isArray(raw.statuses)
       ? (raw.statuses.filter(isRecord) as DashboardStatusCount[])
       : [],

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
+import type { QueryParams } from "@/shared/api/http/types";
 import {
   usePathname,
   useRouter,
@@ -204,8 +205,8 @@ export const applyListState = (
 /** Filter values → API query params (page / per_page are added by the hook). */
 export const toApiFilters = (
   filters: ConsignmentRequestFilterValues,
-): Record<string, any> => {
-  const out: Record<string, any> = {};
+): QueryParams => {
+  const out: QueryParams = {};
   for (const [key, value] of Object.entries(filters)) {
     if (!isSet(value)) continue;
     out[key] = value; // status[] / integrator_code[] stay arrays; scalars as-is

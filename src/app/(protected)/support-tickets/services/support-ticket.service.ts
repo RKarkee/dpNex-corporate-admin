@@ -22,6 +22,7 @@ export const ENDPOINTS = {
   detail: (id: number | string) => `${BASE}/${id}`,
   close: (id: number | string) => `${BASE}/${id}/close`,
   replies: (id: number | string) => `${BASE}/${id}/replies`,
+  reopen: (id: number | string) => `${BASE}/${id}/reopen`,
 } as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -206,8 +207,6 @@ export async function fetchSupportTicket(
 
 export interface ReplyPayload {
   message: string;
-  /** Requests a staff-only note. Honoured by the server for internal callers. */
-  isInternal?: boolean;
 }
 
 export interface CreateTicketPayload {
@@ -236,34 +235,22 @@ export function createSupportTicket(
 }
 
 /**
- * `POST /corporate/supporttickets/{id}/replies`.
+ * `POST /corporate/supporttickets/{id}/replies` with `{ message }` only.
  *
- * `is_internal` is sent only when true. Omitting it is what the API's own
- * public-reply sample does, and an explicit `false` adds nothing except another
- * place for the flag to be flipped by accident.
- *
- * The server is what enforces the flag — it is honoured only for internal
- * callers, so a customer cannot post a staff-only note and staff cannot leak
- * one by mistake. The composer offers both modes and the refetched thread shows
- * which one the message actually landed as.
- *
- * Confirmed side effect: the server sets `first_responded_at` on the ticket.
- * Nothing here computes that — the caller invalidates and refetches, so the
- * behaviour stays right whatever the server decides counts as a first response.
- * The response shape is undocumented, so nothing is read out of it either.
+ * No `is_internal`: the API ignores it from a corporate caller and stores a
+ * normal reply (QA FE-104). The server sets `first_responded_at`; the caller
+ * invalidates and refetches rather than reading the response.
  */
 export function replyToSupportTicket(
   id: number | string,
-  { message, isInternal }: ReplyPayload,
+  { message }: ReplyPayload,
 ): Promise<MutationResult> {
-  const body: { message: string; is_internal?: true } = {
-    message: message.trim(),
-  };
-  if (isInternal) body.is_internal = true;
-
-  return privateApiClient.mutate("POST", ENDPOINTS.replies(id), body, {
-    silent: true,
-  });
+  return privateApiClient.mutate(
+    "POST",
+    ENDPOINTS.replies(id),
+    { message: message.trim() },
+    { silent: true },
+  );
 }
 
 /**
@@ -281,6 +268,27 @@ export function closeSupportTicket(
   return privateApiClient.mutate("POST", ENDPOINTS.close(id), undefined, {
     silent: true,
   });
+}
+
+/**
+ * `POST /corporate/supporttickets/{id}/reopen` with `{ message }` (live docs,
+ * FE-118). Only the person who raised it, within 7 days of it being resolved,
+ * also when already closed. It goes back to first-line support.
+ */
+export function reopenSupportTicket(
+  id: number | string,
+  message: string,
+): Promise<MutationResult> {
+  return privateApiClient.mutate("POST", ENDPOINTS.reopen(id), { message }, {
+    silent: true,
+  });
+}
+
+/** The server's reason for refusing a reopen: the message field, else any. */
+export function reopenRefusalReason(error: unknown): string | undefined {
+  if (!(error instanceof ApiError)) return undefined;
+  const fields = error.fieldErrors ?? {};
+  return fields.message?.[0] ?? Object.values(fields)[0]?.[0] ?? error.message;
 }
 
 /** The server's reason for refusing a close, if it gave one. */

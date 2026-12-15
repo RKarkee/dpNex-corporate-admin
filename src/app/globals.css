@@ -27,7 +27,8 @@
   --secondary-foreground: #0b2545;
 
   --muted: #f1f5f9;
-  --muted-foreground: #64748b;
+  /* QA FE-133: #64748b was 4.5:1 on the page background (just below). */
+  --muted-foreground: #475569;
 
   --accent: #eef2f7;
   --accent-foreground: #0b2545;
@@ -35,7 +36,8 @@
   /* Brand support colours pulled from the reference UI */
   --brand-navy: #0b2545;
   --brand-crimson: #8b1538;
-  --brand-orange: #e2661a;
+  /* QA FE-133: #e2661a was 3.4:1 on white; #b4470f is 5.5:1. */
+  --brand-orange: #b4470f;
 
   --destructive: #b3261e;
   --destructive-foreground: #ffffff;

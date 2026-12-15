@@ -7,9 +7,7 @@
  * reuses their view grants rather than inventing a new "reports" permission
  * the backend has not published.
  */
+/** QA FE-113. `view_reports_operations` ("Operations reports") confirmed in the role payload, 15 Dec. */
 export const REQUEST_REPORT_PERMISSIONS: string[] = [
-  "view_any_consignment",
-  "approve_consignment",
-  "view_consignment",
-  "create_consignment",
+  "view_reports_operations",
 ];

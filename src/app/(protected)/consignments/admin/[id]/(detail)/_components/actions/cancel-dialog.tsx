@@ -96,7 +96,7 @@ function CancelForm({ consignmentId, onDone }: { consignmentId: number; onDone: 
   const busy = cancel.isPending;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form noValidate onSubmit={handleSubmit} className="space-y-5">
       <FieldShell
         label="Reason"
         required

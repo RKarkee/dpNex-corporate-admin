@@ -90,7 +90,7 @@ function CreateEventForm({
   const busy = createEvent.isPending;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form noValidate onSubmit={handleSubmit} className="space-y-5">
       <FieldShell label="Event" required error={error}>
         {() => (
           <Combobox

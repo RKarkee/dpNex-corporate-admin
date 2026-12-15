@@ -88,8 +88,10 @@ export interface SummaryReportBreakdownRow {
 export interface SummaryReport {
   filters: SummaryReportFilters;
   consignments: SummaryReportConsignments;
-  billing: SummaryReportBilling;
-  settlement: SummaryReportSettlement;
+  /** Absent without `view_reports_financial`: null, and the card is not drawn. */
+  billing: SummaryReportBilling | null;
+  /** Absent without `view_reports_financial`, like `billing`. */
+  settlement: SummaryReportSettlement | null;
   status: SummaryReportStatusCount[];
   breakdown: SummaryReportBreakdownRow[];
   [key: string]: unknown;

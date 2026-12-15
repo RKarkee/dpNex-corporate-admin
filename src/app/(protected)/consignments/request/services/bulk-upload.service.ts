@@ -277,6 +277,8 @@ export interface BulkUploadBatchListParams {
   has_errors: string;
   created_from: string;
   created_to: string;
+  /** "true" → only the caller's own uploads. */
+  mine: string;
 }
 
 export interface BulkUploadBatchListResult {

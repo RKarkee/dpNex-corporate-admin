@@ -208,7 +208,7 @@ function UpdatePartyForm({
   }
 
   return (
-    <form onSubmit={handleFormSubmit} className="space-y-5">
+    <form noValidate onSubmit={handleFormSubmit} className="space-y-5">
       <AddressFields
         party={party}
         control={control}

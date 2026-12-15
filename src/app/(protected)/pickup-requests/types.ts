@@ -130,8 +130,13 @@ export interface PickupRequest {
   next_statuses?: string[] | null;
 
   assigned_to_id?: number | null;
-  /** The driver's name once one is set; null until then. */
-  assigned_to?: string | null;
+  /**
+   * The driver. Older payloads send the name as a string; the documented
+   * detail sample sends an object. Read it through `driverOf`.
+   */
+  assigned_to?: string | PickupDriver | null;
+  /** Added after 6 Oct (Postman "changed APIs"); preferred when present. */
+  assigned_to_user?: PickupDriver | null;
   assigned_at?: string | null;
 
   cancelled_by_id?: number | null;
@@ -256,4 +261,30 @@ export function formatWeight(value?: number | string | null): string | null {
 export function isCancelled(pickup: PickupRequest): boolean {
   if (pickup.cancelled_at) return true;
   return String(pickup.status).toUpperCase() === "CANCELLED";
+}
+
+/** The driver as the API describes them (subset used here). */
+export interface PickupDriver {
+  id?: number | null;
+  name?: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
+  phone?: string | null;
+}
+
+/**
+ * Who is driving, whichever shape the payload uses: `assigned_to_user`
+ * (newest), `assigned_to` as an object, or `assigned_to` as a plain name.
+ * Null while no driver is assigned.
+ */
+export function driverOf(pickup: PickupRequest): { name: string; phone: string | null } | null {
+  const raw = pickup.assigned_to_user ?? pickup.assigned_to;
+  if (!raw) return null;
+  if (typeof raw === "string") return raw.trim() ? { name: raw.trim(), phone: null } : null;
+
+  const name =
+    raw.name?.trim() ||
+    [raw.first_name, raw.last_name].filter(Boolean).join(" ").trim() ||
+    (raw.id ? `Driver #${raw.id}` : "");
+  return name ? { name, phone: raw.phone?.trim() || null } : null;
 }

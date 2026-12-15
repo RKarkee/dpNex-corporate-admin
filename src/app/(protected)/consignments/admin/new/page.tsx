@@ -10,14 +10,14 @@ import { CONSIGNMENT_ADMIN_PERMISSIONS } from "../permissions";
 import { CheckRatesView } from "./_components/check-rates-view";
 
 export const metadata: Metadata = {
-  title: "New Consignment",
+  title: "New Shipment",
 };
 
 export default function NewConsignmentPage() {
   return (
     <RequirePermission anyOf={CONSIGNMENT_ADMIN_PERMISSIONS.create}>
       <PageHeader
-        title="New Consignment"
+        title="New Shipment"
         description="Step 1 of 2 — check what it costs to ship, then choose a rate."
         actions={
           <Button variant="outline" asChild>

@@ -1,122 +1,89 @@
-# DpNEx Admin — Cargo / Courier Management Panel
+# DpNEx Corporate Admin Portal
 
-Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · shadcn/ui · Zustand · TanStack Query
+The portal a corporate customer's staff use to book and track shipments, approve requests, manage their users and roles, and see their bills and reports.
+
+Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · shadcn/ui · Zustand · TanStack Query · Axios
 
 ## Getting started
 
 ```bash
+cp .env.example .env.local   # then set NEXT_PUBLIC_API_BASE_URL
 npm install
-npm run dev      # http://localhost:3000
+npm run dev                  # http://localhost:3000
 ```
 
-Any email + a password of 4+ characters signs you in (the auth API is mocked in
-`src/shared/auth/auth-api.ts`). Scripts: `dev`, `build`, `start`, `lint`, `typecheck`.
+Sign in with a real corporate account on the API in `NEXT_PUBLIC_API_BASE_URL`. There is no mock login.
 
-## Folder architecture
+Scripts: `dev`, `build`, `start`, `lint`, `typecheck`. The check every change must pass:
 
-Colocation-first. A feature's files live **inside its own route folder**; only
-genuinely cross-route code sits in `shared/`.
+```bash
+npm run lint && npm run typecheck && npm run build
+```
+
+## How it talks to the API
+
+- **Base URL:** `NEXT_PUBLIC_API_BASE_URL` (e.g. `https://api.dpnex.com/api/v1`). The build fails if it is missing. Services pass paths only (`/corporate/users`).
+- **Two clients** in `src/shared/api/`: `publicApiClient` (no token: `/login`, `/meta`, password reset) and `privateApiClient` (everything else).
+- **Headers:** `privateApiClient` adds `Authorization: Bearer <token>` and `X-Corporate-Code: <code>` to every call. The API refuses every `/corporate/*` call without the corporate code.
+- **Session:** the token and the active corporate code live in `useAuthStore` (`src/shared/auth/auth-store.ts`, saved in localStorage) and are mirrored into two cookies so `src/proxy.ts` can send signed-out visitors to `/login` before the page loads. A 401 signs the user out.
+- **Errors:** every failed call becomes an `ApiError`; non-validation errors show a toast. 422 field errors are mapped onto the form.
+- **Enums** (statuses, types, labels) come from `GET /meta` → `data.controls`.
+- **API contract:** the Postman collections. Before building a screen, check each endpoint it uses against them (method, path, fields, permission); see [phases/README.md](phases/README.md).
+
+## Folder layout
+
+Colocation first: a feature's files live inside its own route folder; only code two or more routes use goes in `src/shared/`.
 
 ```
 src/
+├── proxy.ts                     Route gate (cookie present → in, else /login)
 ├── app/
-│   ├── layout.tsx                    Root layout + providers
-│   ├── page.tsx                      Redirects "/" → /dashboard
-│   ├── globals.css                   Tailwind v4 + DpNEx design tokens
-│   ├── not-found.tsx
-│   │
-│   ├── (auth)/
-│   │   ├── layout.tsx                Centered gradient shell
-│   │   └── login/
-│   │       ├── page.tsx              Split-panel sign-in
-│   │       ├── _components/          login-form.tsx
-│   │       └── _hooks/               use-login.ts
-│   │
+│   ├── (auth)/                  login, forgot-password, change-password, email-verification
 │   └── (protected)/
-│       ├── layout.tsx                → <ProtectedLayout>
-│       ├── _components/              Shell — used by every protected route
-│       │   ├── protected-layout.tsx
-│       │   ├── sidebar.tsx           Desktop rail + mobile drawer
-│       │   ├── sidebar-nav.tsx       Renders NavItem[], active state, groups
-│       │   ├── header.tsx
-│       │   ├── user-menu.tsx
-│       │   └── brand.tsx
-│       ├── _store/
-│       │   └── sidebar-store.ts      Shell-only UI state
-│       ├── dashboard/
-│       │   ├── page.tsx
-│       │   └── _components/          stat-card.tsx · quick-actions.tsx
-│       ├── users/page.tsx
-│       └── consignments/
-│           ├── request/page.tsx
-│           └── admin/page.tsx
-│
+│       ├── _components/         Shell: sidebar, header, user menu, credit widget
+│       ├── dashboard/  rate-track/  users/  roles/  profile/  account/
+│       ├── consignments/
+│       │   ├── request/         Menu "Requests": consignment requests (list, create, edit, detail tabs, bulk upload, labels)
+│       │   └── admin/           Menu "Shipments": consignments (list, detail tabs, billing)
+│       ├── pickup-requests/  approval-requests/  support-tickets/  notifications/
+│       ├── billing/             invoices/, accounts/
+│       └── reports/             consignments, customers, requests, billing, outstanding, summary
 └── shared/
-    ├── auth/          auth-store · auth-guard · auth-api · types
-    ├── components/    page-header.tsx · empty-state.tsx
-    │   └── ui/        shadcn primitives
-    ├── config/        navigation.ts · site.ts
-    ├── hooks/         use-media-query · use-mounted
-    ├── lib/           utils.ts (cn, getInitials)
-    ├── providers/     app-providers · query-provider
-    └── types/         Role · AuthUser
+    ├── api/                     HTTP clients, errors, shared services (auth, meta, lookups, files…)
+    ├── auth/                    Store, guard, permissions, session cookies
+    ├── components/              ui/ (shadcn primitives), toast, filters, page header…
+    ├── config/                  env.ts, nav-constant.ts (menu), navigation.ts
+    ├── hooks/  lib/  providers/  billing/
 ```
 
-### The placement rule
+Inside a feature folder: `page.tsx`, `_components/`, `_hooks/`, `services/`, `types.ts`, and where needed `schema.ts`, `mappers.ts`, `permissions.ts`. The `_` prefix keeps a folder out of routing.
 
-**A folder owns what only it uses. The moment two routes need it, it moves up to
-the nearest common parent.**
+**Placement rule:** a folder owns what only it uses. The moment two routes need it, it moves up to the nearest common parent.
 
-That is why `login-form.tsx` sits under `login/_components/`, the shell sits under
-`(protected)/_components/`, and the session store sits in `shared/auth/` — the
-sidebar reads `user.role` for menu filtering and the user menu reads name/email,
-so it cannot live inside the `(auth)` group.
+## Navigation and permissions
 
-When request and admin start sharing a component, create
-`consignments/_components/` rather than reaching for `shared/`.
-
-The `_` prefix marks a folder **private** in the App Router — explicitly opted out
-of routing, so nothing under `_components` or `_store` can ever become a URL.
-
-## Navigation is the single source of truth
-
-Everything the sidebar renders — desktop rail, collapsed rail tooltips, and the
-mobile drawer — is derived from `src/shared/config/navigation.ts`.
+The sidebar (desktop rail, collapsed tooltips and mobile drawer) is built from `src/shared/config/nav-constant.ts`:
 
 ```ts
-export type NavItem = {
-  title: string;
-  href?: string;
-  icon: LucideIcon;
-  children?: NavItem[];
-  roles?: Role[]; // for future role-based access
-};
+{ title: "Users", href: "/users", icon: Users,
+  anyPermission: ["corporate_view_any_user", "view_user"] }
 ```
 
-Add a top-level item:
+- `permission` — the user must hold this one.
+- `anyPermission` — holding any one is enough.
+- Neither — visible to every signed-in user.
+- A parent whose children are all hidden disappears too.
 
-```ts
-export const sidebarNav: NavItem[] = [
-  // ...
-  { title: "Shipments", href: "/shipments", icon: Truck },
-];
+Permission names are exactly as `GET /me` returns them. Pages also check with `RequirePermission`, so hiding a link is never the only guard.
+
+## Tables
+
+`src/shared/components/ui/table.tsx` scrolls wide tables inside their own box. Pin the column that identifies the row on the left and the Actions column on the right, so the user always sees which row they act on:
+
+```tsx
+<TableHead sticky="left">Tracking ID</TableHead>   <TableCell sticky="left">…</TableCell>
+<TableHead sticky="right">Action</TableHead>       <TableCell sticky="right">…</TableCell>
 ```
-
-Add a nested item — just push into `children`. Any parent with `children` renders
-as a collapsible group with a chevron automatically.
-
-### Role-based menus
-
-`filterNavByRole(sidebarNav, role)` runs before render in both `Sidebar` and
-`MobileSidebar`. An item with no `roles` is visible to everyone; a parent whose
-children are all filtered out disappears too.
-
-```ts
-{ title: "Roles", href: "/roles", icon: Shield, roles: ["super-admin", "admin"] }
-```
-
-The role comes from `useAuthStore((s) => s.user?.role)`, so it starts working the
-moment your real login response carries a role.
 
 ## Layout system
 
@@ -125,17 +92,13 @@ moment your real login response carries a role.
 | `ProtectedLayout` | Composes guard + providers + sidebar + header + `<main>` |
 | `Sidebar` | Fixed desktop rail, `272px` ⇄ `76px` collapsed, tooltips when collapsed |
 | `MobileSidebar` | Same nav inside a Radix drawer below `lg` |
-| `SidebarNav` | Renders `NavItem[]`, handles active state and collapsible groups |
-| `Header` | Sticky, mobile menu button, search, user dropdown + Logout |
-| `AuthGuard` | Waits for store rehydration, then redirects unauthenticated users |
-
-Behaviour notes:
+| `SidebarNav` | Renders the nav items, active state and collapsible groups |
+| `Header` | Sticky, mobile menu button, notifications, credit widget, user menu |
+| `AuthGuard` | Waits for the store to load, then sends signed-out users to `/login` and gated users (unverified email, forced password change) to their screen |
 
 - Collapsed state and expanded groups persist to `localStorage` (`dpnex.sidebar`).
-- The group owning the current route auto-expands on navigation.
-- Active route uses `bg-sidebar-primary` (dark navy) with a nested left rail marker.
-- Active matching is prefix-based, so `/consignments/request/42` still highlights
-  Consignment Request.
+- The group owning the current route opens on navigation.
+- Active matching is by prefix, so `/consignments/request/42` still highlights Consignment Request.
 
 ## Design tokens
 
@@ -144,20 +107,13 @@ Defined once in `src/app/globals.css` and exposed to Tailwind through `@theme in
 | Token | Value | Used for |
 | --- | --- | --- |
 | `--primary` | `#0b2545` | Active nav, primary buttons, focus ring |
-| `--brand-crimson` | `#8b1538` | "Pending Orders", Generate Report |
-| `--brand-orange` | `#e2661a` | "Delivered Today", Manage Clients |
+| `--brand-crimson` | `#8b1538` | Crimson buttons |
+| `--brand-orange` | `#e2661a` | Orange buttons |
 | `--background` | `#f6f8fb` | App canvas |
 | `--shadow-card` | soft 2-layer | All cards |
 
-A `.dark` block is already wired up — add a theme toggle whenever you need it.
+A `.dark` block is already wired up.
 
-## Replacing the mock API
+## Build phases
 
-`src/shared/auth/auth-api.ts` is the only place with fake data. Swap the function
-bodies for `fetch` calls against `NEXT_PUBLIC_API_BASE_URL`; the hooks, stores, and
-components above it need no changes.
-
-## Verified
-
-`npm run typecheck`, `npm run lint`, and `npm run build` all pass clean on
-Next.js 16.3.0 with `strict`, `noUncheckedIndexedAccess`, and `noUnusedLocals`.
+Work is planned and tracked in [phases/](phases/README.md), one phase at a time.

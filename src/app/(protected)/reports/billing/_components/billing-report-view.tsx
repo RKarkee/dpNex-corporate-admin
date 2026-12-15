@@ -2,9 +2,13 @@
 
 import * as React from "react";
 
+import { can } from "@/shared/auth/permissions";
+import { useOptionalSession } from "@/shared/auth/session-context";
+
 import { useBillingReport } from "../_hooks/use-billing-report";
 import { useExportBillingReport } from "../_hooks/use-export-billing-report";
 import type { BillingReportParams } from "../types";
+import { EXPORT_REPORT_PERMISSION } from "../permissions";
 import { BillingReportAdjustmentsCard } from "./billing-report-adjustments-card";
 import { BillingReportBreakdownTable } from "./billing-report-breakdown-table";
 import { BillingReportCollectionsCard } from "./billing-report-collections-card";
@@ -34,6 +38,7 @@ export function BillingReportView() {
   const params: BillingReportParams = { from_date: range.from, to_date: range.to };
   const query = useBillingReport(params);
   const exportReport = useExportBillingReport();
+  const canExport = can(useOptionalSession(), EXPORT_REPORT_PERMISSION);
 
   return (
     <>
@@ -41,7 +46,8 @@ export function BillingReportView() {
         value={range}
         onApply={setRange}
         applying={query.isFetching}
-        onDownload={() => exportReport.mutate(params)}
+        // Left out (button hidden) without `export_reports`.
+        onDownload={canExport ? () => exportReport.mutate(params) : undefined}
         downloading={exportReport.isPending}
       />
 

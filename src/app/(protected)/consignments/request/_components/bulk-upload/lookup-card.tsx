@@ -202,7 +202,7 @@ export function LookupCard({ initialBatchCode, onClear }: LookupCardProps) {
         icon={Search}
         className="grid-cols-1 sm:grid-cols-1 lg:grid-cols-1"
       >
-        <form onSubmit={checkStatus} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <form noValidate onSubmit={checkStatus} className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="min-w-0 flex-1">
             <FieldShell label="Batch code">
               {({ id }) => (

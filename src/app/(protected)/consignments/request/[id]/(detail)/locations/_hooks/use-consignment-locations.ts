@@ -1,27 +1,8 @@
 "use client";
 
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
-import { isApiError } from "@/shared/api/errors";
-import { toast } from "@/shared/components/toast";
-
-import {
-  locationErrorsFromResponse,
-  visibleLocationFields,
-} from "../_components/location-validation";
-import {
-  createLocation,
-  deleteLocation,
-  fetchLocation,
-  listLocations,
-  updateLocation,
-  type LocationInput,
-} from "../services/locations.service";
+import { fetchLocation, listLocations } from "../services/locations.service";
 
 /**
  * Query keys for one request's locations.
@@ -77,72 +58,5 @@ export function useConsignmentLocation(
     placeholderData: placeholder as never,
     staleTime: 0,
     refetchOnMount: "always",
-  });
-}
-
-function reportError(error: unknown, fallbackTitle: string): void {
-  toast.error(
-    isApiError(error) ? { title: fallbackTitle, message: error.message } : error,
-  );
-}
-
-export interface SaveLocationVariables {
-  /** Absent for a create. */
-  id?: number;
-  input: LocationInput;
-}
-
-export function useSaveConsignmentLocation(requestId: string) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ id, input }: SaveLocationVariables) =>
-      id
-        ? updateLocation(requestId, id, input)
-        : createLocation(requestId, input),
-
-    onSuccess: async (result, variables) => {
-      toast.success(
-        result.message?.trim() ||
-          (variables.id ? "Location updated" : "Location added"),
-      );
-      await queryClient.invalidateQueries({
-        queryKey: locationKeys.all(requestId),
-      });
-    },
-
-    /**
-     * Silent only when the form will render the message itself.
-     *
-     * The previous version suppressed the toast for *every* validation error,
-     * on the assumption the form always had a field to hang it on. A 422 naming
-     * something the form does not render — or any non-field message — then
-     * vanished entirely, and the save looked like it simply did nothing.
-     *
-     * `locationErrorsFromResponse` is the single arbiter: whatever it cannot
-     * place, this reports.
-     */
-    onError: (error, variables) => {
-      const visible = visibleLocationFields(variables.input);
-      if (Object.keys(locationErrorsFromResponse(error, visible)).length) return;
-      reportError(error, "Could not save location");
-    },
-  });
-}
-
-export function useDeleteConsignmentLocation(requestId: string) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (locationId: number) => deleteLocation(requestId, locationId),
-
-    onSuccess: async (result) => {
-      toast.success(result.message?.trim() || "Location deleted");
-      await queryClient.invalidateQueries({
-        queryKey: locationKeys.all(requestId),
-      });
-    },
-
-    onError: (error) => reportError(error, "Could not delete location"),
   });
 }

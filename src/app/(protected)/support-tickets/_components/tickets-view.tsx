@@ -9,6 +9,7 @@ import { EmptyState } from "@/shared/components/empty-state";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { ConfirmDialog } from "@/shared/components/ui/confirm-dialog";
+import { NativeSelect } from "@/shared/components/ui/native-select";
 import { Pagination } from "@/shared/components/ui/pagination";
 
 import {
@@ -22,6 +23,7 @@ import {
   hasActiveFilters,
   parseListState,
   type TicketListState,
+  TICKET_PER_PAGE_OPTIONS,
 } from "../lib/ticket-params";
 import type { SupportTicket, TicketFilterValues } from "../types";
 import { NewTicketButton } from "./new-ticket-button";
@@ -46,10 +48,10 @@ export function TicketsView() {
   );
   const [closeError, setCloseError] = React.useState<string | null>(null);
 
-  const { filters, page } = parseListState(searchParams);
+  const { filters, page, perPage } = parseListState(searchParams);
 
   const { data, isPending, isError, error, isFetching, refetch } =
-    useSupportTickets(page, filters);
+    useSupportTickets(page, filters, perPage);
 
   const closeTicket = useCloseSupportTicket();
 
@@ -64,12 +66,12 @@ export function TicketsView() {
 
   // A narrowed result set almost never has the page the user was on.
   const applyFilters = (next: TicketFilterValues) =>
-    commit({ filters: next, page: 1 });
+    commit({ filters: next, page: 1, perPage });
 
-  const resetFilters = () => commit({ filters: DEFAULT_FILTERS, page: 1 });
+  const resetFilters = () => commit({ filters: DEFAULT_FILTERS, page: 1, perPage });
 
   const handlePageChange = (nextPage: number) =>
-    commit({ filters, page: nextPage });
+    commit({ filters, page: nextPage, perPage });
 
   const askToClose = (ticket: SupportTicket) => {
     setCloseError(null);
@@ -193,11 +195,26 @@ export function TicketsView() {
             />
           </div>
 
-          <div className="border-t border-border px-4">
-            <Pagination
-              meta={data.meta}
-              onPageChange={handlePageChange}
+          <div className="flex flex-col gap-2 border-t border-border px-4 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1">
+              <Pagination
+                meta={data.meta}
+                onPageChange={handlePageChange}
+                disabled={isFetching}
+              />
+            </div>
+            <NativeSelect
+              aria-label="Rows per page"
+              className="mb-3 h-9 w-full sm:mb-0 sm:w-36"
+              value={String(perPage)}
               disabled={isFetching}
+              onChange={(event) =>
+                commit({ filters, page: 1, perPage: Number(event.target.value) })
+              }
+              options={TICKET_PER_PAGE_OPTIONS.map((size) => ({
+                value: String(size),
+                label: `${size} per page`,
+              }))}
             />
           </div>
         </CardContent>

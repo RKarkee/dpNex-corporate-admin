@@ -5,6 +5,7 @@ import * as React from "react";
 import {
   AsyncCombobox,
   type AsyncComboboxOption,
+  type AsyncComboboxPage,
 } from "@/shared/components/ui/async-combobox";
 
 import {
@@ -25,7 +26,7 @@ export interface SingleFilterComboboxProps {
   selectedLabel?: string;
 }
 
-type Fetcher = (page: number, query: string) => Promise<any>;
+type Fetcher = (page: number, query: string) => Promise<AsyncComboboxPage>;
 
 function makeSingle(
   fetchPage: Fetcher,

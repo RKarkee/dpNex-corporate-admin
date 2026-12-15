@@ -23,6 +23,17 @@ export interface ConsignmentAdminPermissions {
   canUpdateStatus: boolean;
   canAddCharges: boolean;
   canUpdateCharges: boolean;
+  canViewCharges: boolean;
+  canCancel: boolean;
+  canRestore: boolean;
+  canAddBoxes: boolean;
+  canUpdateBoxes: boolean;
+  canDeleteBoxes: boolean;
+  canAddItems: boolean;
+  canUpdateItems: boolean;
+  canDeleteItems: boolean;
+  canGenerateLabel: boolean;
+  canPrintLabel: boolean;
 }
 
 export function useConsignmentAdminPermissions(): ConsignmentAdminPermissions {
@@ -38,5 +49,16 @@ export function useConsignmentAdminPermissions(): ConsignmentAdminPermissions {
     canUpdateStatus: canAny(user, CONSIGNMENT_ADMIN_PERMISSIONS.updateStatus),
     canAddCharges: canAny(user, CONSIGNMENT_ADMIN_PERMISSIONS.addCharges),
     canUpdateCharges: canAny(user, CONSIGNMENT_ADMIN_PERMISSIONS.updateCharges),
+    canViewCharges: canAny(user, CONSIGNMENT_ADMIN_PERMISSIONS.viewCharges),
+    canCancel: canAny(user, CONSIGNMENT_ADMIN_PERMISSIONS.cancel),
+    canRestore: canAny(user, CONSIGNMENT_ADMIN_PERMISSIONS.restore),
+    canAddBoxes: canAny(user, CONSIGNMENT_ADMIN_PERMISSIONS.addBoxes),
+    canUpdateBoxes: canAny(user, CONSIGNMENT_ADMIN_PERMISSIONS.updateBoxes),
+    canDeleteBoxes: canAny(user, CONSIGNMENT_ADMIN_PERMISSIONS.deleteBoxes),
+    canAddItems: canAny(user, CONSIGNMENT_ADMIN_PERMISSIONS.addItems),
+    canUpdateItems: canAny(user, CONSIGNMENT_ADMIN_PERMISSIONS.updateItems),
+    canDeleteItems: canAny(user, CONSIGNMENT_ADMIN_PERMISSIONS.deleteItems),
+    canGenerateLabel: canAny(user, CONSIGNMENT_ADMIN_PERMISSIONS.generateLabel),
+    canPrintLabel: canAny(user, CONSIGNMENT_ADMIN_PERMISSIONS.printLabel),
   };
 }

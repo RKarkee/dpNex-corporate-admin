@@ -144,7 +144,7 @@ export function TicketFilters({
 
   return (
     <Card className="p-4 sm:p-5">
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form noValidate onSubmit={handleSubmit} className="space-y-4">
         {/* ── Quick queues ─────────────────────────────────────────────── */}
         <div className="flex flex-wrap gap-2">
           {quickQueues.map((queue) => (

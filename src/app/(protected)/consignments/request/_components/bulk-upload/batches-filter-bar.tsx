@@ -82,7 +82,7 @@ export function BatchesFilterBar({
   const draftAdvancedCount = countAdvancedBulkUploadFilters(draft);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-border p-4 sm:p-5">
+    <form noValidate onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-border p-4 sm:p-5">
       {/* ── Primary row ──────────────────────────────────────────────── */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
         <FilterField label="Search" htmlFor="bulk-search" className="flex-1">
@@ -157,6 +157,18 @@ export function BatchesFilterBar({
                 anyLabel="Any"
                 yesLabel="With errors"
                 noLabel="Clean"
+              />
+            </FilterField>
+
+            <FilterField label="Uploaded by" htmlFor="bulk-mine">
+              <NativeSelect
+                id="bulk-mine"
+                value={draft.mine}
+                onChange={(event) => set("mine", event.target.value)}
+                options={[
+                  { value: "", label: "Anyone in my company" },
+                  { value: "true", label: "Only me" },
+                ]}
               />
             </FilterField>
           </FilterGroup>

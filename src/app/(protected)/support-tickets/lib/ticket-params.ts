@@ -69,7 +69,12 @@ const ALL_KEYS = [...PRIMARY_KEYS, ...ADVANCED_KEYS] as const;
 export interface TicketListState {
   filters: TicketFilterValues;
   page: number;
+  /** API `per_page`, 1–100, default 15. */
+  perPage: number;
 }
+
+export const TICKET_PER_PAGE_OPTIONS = [15, 25, 50, 100] as const;
+export const TICKET_DEFAULT_PER_PAGE = 15;
 
 function readEnum(value: string | null, allowed: readonly string[]): string {
   const upper = (value ?? "").trim().toUpperCase();
@@ -103,6 +108,7 @@ export function parseListState(
 ): TicketListState {
   const get = (key: string) => searchParams.get(key);
   const page = Number.parseInt(get("page") ?? "1", 10);
+  const perPage = Number(get("per_page") ?? "");
 
   return {
     filters: {
@@ -128,10 +134,13 @@ export function parseListState(
       resolved_to: readDate(get("resolved_to")),
     },
     page: Number.isFinite(page) && page > 0 ? page : 1,
+    perPage: (TICKET_PER_PAGE_OPTIONS as readonly number[]).includes(perPage)
+      ? perPage
+      : TICKET_DEFAULT_PER_PAGE,
   };
 }
 
-export function buildListQuery({ filters, page }: TicketListState): string {
+export function buildListQuery({ filters, page, perPage }: TicketListState): string {
   const params = new URLSearchParams();
 
   for (const key of ALL_KEYS) {
@@ -140,6 +149,7 @@ export function buildListQuery({ filters, page }: TicketListState): string {
   }
 
   if (page > 1) params.set("page", String(page));
+  if (perPage !== TICKET_DEFAULT_PER_PAGE) params.set("per_page", String(perPage));
 
   return params.toString();
 }

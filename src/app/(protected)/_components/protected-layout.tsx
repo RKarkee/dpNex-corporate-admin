@@ -47,6 +47,13 @@ function Shell({ children }: { children: React.ReactNode }) {
     <NotificationProvider>
       <TooltipProvider delayDuration={200}>
       <div className="min-h-svh bg-background">
+        {/* QA FE-140: the first Tab lands here, not 20 menu items deep. */}
+        <a
+          href="#main-content"
+          className="sr-only z-[100] rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Skip to content
+        </a>
         <Sidebar />
         <MobileSidebar />
 
@@ -60,13 +67,17 @@ function Shell({ children }: { children: React.ReactNode }) {
             } as React.CSSProperties
           }
           className={cn(
-            "flex min-h-svh flex-col lg:pl-[var(--sidebar-offset)]",
+            "flex min-h-svh min-w-0 flex-col lg:pl-[var(--sidebar-offset)]",
             ready && "transition-[padding] duration-200 ease-in-out",
           )}
         >
           <Header />
 
-          <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="min-w-0 flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8"
+          >
             {/* `min-w-0` so a wide table scrolls inside the column instead of
                 stretching the whole shell past the viewport. */}
             <div className="mx-auto w-full min-w-0 max-w-[1400px]">{children}</div>

@@ -84,8 +84,8 @@ export function RequestsLanding() {
   return (
     <Tabs value={tab} onValueChange={handleTabChange}>
       <TabsList>
-        <TabsTrigger value="all">Consignment Requests</TabsTrigger>
-        <TabsTrigger value={DELETED}>Deleted Consignment Requests</TabsTrigger>
+        <TabsTrigger value="all">Requests</TabsTrigger>
+        <TabsTrigger value={DELETED}>Deleted Requests</TabsTrigger>
         {canBulkUpload ? <TabsTrigger value={BULK_UPLOAD}>Bulk Upload</TabsTrigger> : null}
       </TabsList>
 

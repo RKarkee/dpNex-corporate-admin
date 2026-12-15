@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 
 import { isApiError } from "@/shared/api/errors";
+import type { QueryParams } from "@/shared/api/http/types";
 import { toast } from "@/shared/components/toast";
 
 import {
@@ -24,7 +25,7 @@ import { consignmentAdminKeys } from "./query-keys";
  */
 export function useDeletedConsignments(
   page: number,
-  filters: Record<string, any> = {},
+  filters: QueryParams = {},
   perPage = 15,
 ) {
   return useQuery({
@@ -46,7 +47,7 @@ export function useRestoreConsignment() {
     mutationFn: (id: number) => restoreConsignment(id),
 
     onSuccess: async (result) => {
-      toast.success(result.message?.trim() || "Consignment restored");
+      toast.success(result.message?.trim() || "Shipment restored");
       await queryClient.invalidateQueries({
         queryKey: consignmentAdminKeys.all,
       });
@@ -55,7 +56,7 @@ export function useRestoreConsignment() {
     onError: (error) => {
       toast.error(
         isApiError(error)
-          ? { title: "Could not restore consignment", message: error.message }
+          ? { title: "Could not restore shipment", message: error.message }
           : error,
       );
     },

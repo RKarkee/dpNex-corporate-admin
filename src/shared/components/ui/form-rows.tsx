@@ -89,7 +89,7 @@ export function FormRows({
     <div className={cn("@container", className)}>
       <div
         style={style}
-        className="@3xl:overflow-x-auto @3xl:rounded-lg @3xl:border @3xl:border-border @3xl:bg-card"
+        className="relative @3xl:overflow-x-auto @3xl:rounded-lg @3xl:border @3xl:border-border @3xl:bg-card"
       >
         <div className="space-y-3 @3xl:min-w-(--form-rows-min) @3xl:space-y-0">
           {/* Visual only: each field keeps its own label for screen readers. */}

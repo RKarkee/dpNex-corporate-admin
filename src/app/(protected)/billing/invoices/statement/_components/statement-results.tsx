@@ -22,6 +22,12 @@ import { InvoiceStatusBadge } from "../../_components/invoice-status-badge";
 import { PaymentStatusBadge } from "../../_components/payment-status-badge";
 import { formatEnumLabel, formatInvoiceAmount, formatInvoiceDate } from "../../_lib/format-invoice";
 import type { BillingStatement } from "../../types";
+import { billTypeLabel } from "@/shared/billing/invoice-lines";
+
+function nonZero(value: string | number | null | undefined): boolean {
+  const n = Number(value);
+  return Number.isFinite(n) && n !== 0;
+}
 
 const TONES: StatTone[] = ["navy", "crimson", "orange", "navy", "crimson"];
 
@@ -103,6 +109,29 @@ export function StatementResults({ isPending, isError, error, onRetry, statement
         />
       </div>
 
+      {/* Added after 6 Oct: shown only when the period has any. */}
+      {nonZero(statement.totals.advance_deducted) || nonZero(statement.totals.adjustments) ? (
+        <p className="rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+          {nonZero(statement.totals.advance_deducted) ? (
+            <>
+              Advance taken off bills:{" "}
+              <span className="font-medium text-foreground tabular-nums">
+                {formatInvoiceAmount(String(statement.totals.advance_deducted), currency)}
+              </span>
+            </>
+          ) : null}
+          {nonZero(statement.totals.advance_deducted) && nonZero(statement.totals.adjustments) ? " · " : null}
+          {nonZero(statement.totals.adjustments) ? (
+            <>
+              Approved adjustments:{" "}
+              <span className="font-medium text-foreground tabular-nums">
+                {formatInvoiceAmount(String(statement.totals.adjustments), currency)}
+              </span>
+            </>
+          ) : null}
+        </p>
+      ) : null}
+
       <Card>
         <CardContent className="p-0">
           <div className="border-b border-border p-4">
@@ -134,6 +163,7 @@ export function StatementResults({ isPending, isError, error, onRetry, statement
                         {invoice.invoice_no}
                       </Link>
                       <p className="text-xs text-muted-foreground">
+                        {billTypeLabel(invoice) ? `${billTypeLabel(invoice)} · ` : ""}
                         Billed {formatInvoiceDate(invoice.invoice_date)}
                       </p>
                     </TableCell>

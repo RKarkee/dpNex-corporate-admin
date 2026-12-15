@@ -37,6 +37,8 @@ export interface BulkUploadFilterValues {
   /** yyyy-mm-dd, or "". */
   created_from: string;
   created_to: string;
+  /** "true" for only the caller's own uploads (API `mine`), or "". */
+  mine: string;
 }
 
 export const EMPTY_BULK_UPLOAD_FILTERS: BulkUploadFilterValues = {
@@ -46,6 +48,7 @@ export const EMPTY_BULK_UPLOAD_FILTERS: BulkUploadFilterValues = {
   has_errors: "",
   created_from: "",
   created_to: "",
+  mine: "",
 };
 
 export interface BulkUploadListState {
@@ -62,6 +65,7 @@ const URL_KEYS: Record<keyof BulkUploadFilterValues, string> = {
   has_errors: "bu_errors",
   created_from: "bu_from",
   created_to: "bu_to",
+  mine: "bu_mine",
 };
 const PAGE_KEY = "bu_page";
 const PER_PAGE_KEY = "bu_per_page";
@@ -114,6 +118,7 @@ export function parseBulkUploadListState(
     has_errors: readBool(get(URL_KEYS.has_errors)),
     created_from: readDate(get(URL_KEYS.created_from)),
     created_to: readDate(get(URL_KEYS.created_to)),
+    mine: readBool(get(URL_KEYS.mine)) === "true" ? "true" : "",
   };
   // A "to" before the "from" is a range the API rejects — drop the "to".
   if (filters.created_from && filters.created_to && filters.created_to < filters.created_from) {
@@ -155,7 +160,7 @@ export function countBulkUploadFilters(filters: BulkUploadFilterValues): number 
 
 /** The ones that live in the "More filters" panel. */
 export function countAdvancedBulkUploadFilters(filters: BulkUploadFilterValues): number {
-  return [filters.has_errors, filters.created_from, filters.created_to].filter(
+  return [filters.has_errors, filters.created_from, filters.created_to, filters.mine].filter(
     (value) => value.trim() !== "",
   ).length;
 }

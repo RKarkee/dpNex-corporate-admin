@@ -85,7 +85,11 @@ function parseQuotedBoxes(raw: string | null): QuotedBox[] {
 
 /** Today, as the `yyyy-mm-dd` a date input expects. */
 function today(): string {
-  return new Date().toISOString().slice(0, 10);
+  // Local date, not UTC: in Nepal (UTC+5:45) the UTC date is still
+  // yesterday before 05:45, which the "not in the past" rule refuses.
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 export function CreateConsignmentView() {
@@ -188,7 +192,7 @@ export function CreateConsignmentView() {
           createConsignment.mutate({ rate, packageType, values })
         }
         submitting={createConsignment.isPending}
-        submitLabel="Create consignment"
+        submitLabel="Create shipment"
         submittingLabel="Creating…"
         routing={{
           viaCode: rate.via_code ?? "",

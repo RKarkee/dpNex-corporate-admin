@@ -157,7 +157,53 @@ export const consignmentFormSchema = z
         path: ["pickup_time"],
       });
     }
+
+    // API docs (create request): pickup_time ≥ ship_date, and
+    // preferred_delivery_time after pickup_time.
+    const pickup = data.need_pickup === "Y" ? data.pickup_time?.trim() : "";
+    if (pickup && data.ship_date && pickup.slice(0, 10) < data.ship_date) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Pickup time cannot be before the ship date",
+        path: ["pickup_time"],
+      });
+    }
+    const delivery = data.preferred_delivery_time?.trim();
+    if (delivery && pickup && delivery <= pickup) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Preferred delivery time must be after the pickup time",
+        path: ["preferred_delivery_time"],
+      });
+    } else if (delivery && !pickup && data.ship_date && delivery.slice(0, 10) < data.ship_date) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Preferred delivery time cannot be before the ship date",
+        path: ["preferred_delivery_time"],
+      });
+    }
   });
+
+function localToday(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/**
+ * Create only — API docs: "ship_date is not in the past" (only staff with
+ * `backdate_consignment` may). An edit keeps the plain schema, since the
+ * docs say nothing about the PATCH and an old request may already be past.
+ */
+export const consignmentCreateSchema = consignmentFormSchema.superRefine((data, ctx) => {
+  if (data.ship_date && data.ship_date < localToday()) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Ship date cannot be in the past",
+      path: ["ship_date"],
+    });
+  }
+});
 
 /**
  * The form has two types, and the difference matters.

@@ -23,6 +23,7 @@ import {
 import type { ConsignmentListItem } from "../types";
 import { DeletedConsignmentsTable } from "./deleted-consignments-table";
 import { ConsignmentsTableSkeleton, trackingId } from "./consignments-table";
+import { useConsignmentAdminPermissions } from "../_hooks/use-consignment-admin-permissions";
 
 /**
  * The landing page's Deleted tab: soft-deleted consignments with Restore as the
@@ -41,6 +42,7 @@ export function DeletedConsignmentsView() {
   const { data, isPending, isError, error, isFetching, refetch } =
     useDeletedConsignments(page, apiFilters, perPage);
   const restore = useRestoreConsignment();
+  const { canRestore } = useConsignmentAdminPermissions();
 
   const items = data?.items ?? [];
 
@@ -103,8 +105,8 @@ export function DeletedConsignmentsView() {
         {filterBar}
         <EmptyState
           icon={Trash2}
-          title="No deleted consignments"
-          description="Consignments you delete land here, where they can be restored."
+          title="No deleted shipments"
+          description="Shipments you delete land here, where they can be restored."
         />
       </>
     );
@@ -121,7 +123,7 @@ export function DeletedConsignmentsView() {
           >
             <DeletedConsignmentsTable
               consignments={items}
-              onRestore={setPendingRestore}
+              onRestore={canRestore ? setPendingRestore : undefined}
               restoringId={
                 restore.isPending ? (restore.variables ?? null) : null
               }
@@ -141,14 +143,14 @@ export function DeletedConsignmentsView() {
       <ConfirmDialog
         open={pendingRestore !== null}
         onOpenChange={(open) => !open && setPendingRestore(null)}
-        title="Restore this consignment?"
+        title="Restore this shipment?"
         description={
           pendingRestore ? (
             <>
               <span className="font-medium text-foreground">
                 {trackingId(pendingRestore)}
               </span>{" "}
-              will move back to the Consignments list.
+              will move back to the Shipments list.
             </>
           ) : null
         }

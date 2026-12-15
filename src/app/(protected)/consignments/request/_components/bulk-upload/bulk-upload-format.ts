@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/shared/lib/dates";
 /**
  * Shared display helpers for the bulk-upload views. The batch and row shapes
  * aren't pinned down yet, so both views render whatever fields arrive and lean
@@ -42,16 +43,7 @@ export function formatPlainValue(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (typeof value === "string" && ISO_DATE.test(value)) {
-    const date = new Date(value);
-    if (!Number.isNaN(date.getTime())) {
-      return date.toLocaleString(undefined, {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    }
+    return formatDateTime(value);
   }
   return String(value);
 }

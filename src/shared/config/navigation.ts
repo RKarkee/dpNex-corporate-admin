@@ -61,3 +61,22 @@ export function findNavTitle(
   }
   return undefined;
 }
+
+/**
+ * Where this user starts: the first menu page they may open, in menu order.
+ * Dashboard comes first, so users with `view_reports_summary` start there;
+ * others (e.g. QA's "Corporate Operations" role) start on the first page their
+ * role allows instead of an error (QA FE-113). Falls back to Profile, which
+ * has no permission gate.
+ */
+export function homePathFor(user: User | null): string {
+  const first = (items: NavItem[]): string | undefined => {
+    for (const item of items) {
+      if (item.href) return item.href;
+      const nested = item.children ? first(item.children) : undefined;
+      if (nested) return nested;
+    }
+    return undefined;
+  };
+  return first(filterNavByPermission(sidebarNav, user)) ?? "/profile";
+}

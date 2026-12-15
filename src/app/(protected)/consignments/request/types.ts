@@ -200,6 +200,8 @@ export interface BoxPayload {
 }
 
 export interface CreateConsignmentRequestPayload {
+  /** API docs: `true` books the same shipment again within 60 seconds. */
+  confirm_duplicate?: boolean;
   agent_code: string;
   via_code: string;
   integrator_code: string;

@@ -1,5 +1,6 @@
 import { ApiError } from "@/shared/api/errors";
 import type { MutationResult } from "@/shared/api/http/create-client";
+import type { QueryParams } from "@/shared/api/http/types";
 import { privateApiClient } from "@/shared/api/private-client";
 import type { PageMeta } from "@/shared/api/types";
 
@@ -19,6 +20,7 @@ const BASE = "/corporate/pickuprequests";
 export const ENDPOINTS = {
   list: BASE,
   detail: (id: number | string) => `${BASE}/${id}`,
+  cancel: (id: number | string) => `${BASE}/${id}/cancel`,
 } as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -32,6 +34,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export interface PickupListParams {
   page?: number;
   perPage?: number;
+  /** From `toPickupApiFilters` (lib/pickup-params.ts). */
+  filters?: QueryParams;
   signal?: AbortSignal;
 }
 
@@ -68,17 +72,16 @@ function readPickups(raw: unknown): PickupRequest[] {
 }
 
 /**
- * One page of pickups.
- *
- * No filters: the endpoint documents `page` and `per_page` and nothing else.
- * Rather than send parameters it might ignore — which would look like a broken
- * filter bar — the list offers none until the API publishes some.
+ * One page of pickups, filtered as documented in the live API docs (see
+ * lib/pickup-params.ts). Without `status` or `include_closed` the API returns
+ * open runs only.
  *
  * `silent` because the table renders its own error card.
  */
 export async function listPickupRequests({
   page = 1,
   perPage = 15,
+  filters,
   signal,
 }: PickupListParams = {}): Promise<PickupListResult> {
   const response = await privateApiClient.request<unknown>(
@@ -86,7 +89,7 @@ export async function listPickupRequests({
     ENDPOINTS.list,
     undefined,
     {
-      params: { page, per_page: perPage },
+      params: { ...filters, page, per_page: perPage },
       silent: true,
       signal,
     },
@@ -189,6 +192,17 @@ export function createPickupRequest(
   return privateApiClient.mutate("POST", ENDPOINTS.list, payload, {
     silent: true,
   });
+}
+
+/**
+ * `POST /corporate/pickuprequests/{id}/cancel` with `{ reason }` (≤ 500
+ * chars, required). Refused once the run is no longer PENDING/ASSIGNED.
+ */
+export function cancelPickupRequest(
+  id: number | string,
+  reason: string,
+): Promise<MutationResult> {
+  return privateApiClient.mutate("POST", ENDPOINTS.cancel(id), { reason }, { silent: true });
 }
 
 /** The server's reason for refusing a booking, if it gave a specific one. */

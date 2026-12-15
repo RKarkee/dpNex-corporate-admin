@@ -47,6 +47,7 @@ import {
   validateKycValues,
   withoutField,
 } from "./kyc-validation";
+import { formatDate } from "@/shared/lib/dates";
 
 /**
  * The "KYC Documents" tab: a list of saved documents plus a staging area for
@@ -582,10 +583,10 @@ function DocumentCard({
 
         <div className="mt-2 grid grid-cols-2 gap-1 text-xs text-muted-foreground">
           {doc.issue_date ? (
-            <span>Issued: {doc.issue_date.slice(0, 10)}</span>
+            <span>Issued: {formatDate(doc.issue_date)}</span>
           ) : null}
           {doc.expiry_date ? (
-            <span>Expires: {doc.expiry_date.slice(0, 10)}</span>
+            <span>Expires: {formatDate(doc.expiry_date)}</span>
           ) : null}
           {doc.issued_by ? <span>By: {doc.issued_by}</span> : null}
           {doc.issued_country ? (

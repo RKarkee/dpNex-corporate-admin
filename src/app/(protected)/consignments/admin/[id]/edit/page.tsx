@@ -75,7 +75,7 @@ export default function EditConsignmentPage({
   if (!valid || (detail.isError && !detail.data)) {
     return (
       <>
-        <PageHeader title="Edit consignment" />
+        <PageHeader title="Edit shipment" />
         <ConsignmentLoadError
           error={valid ? detail.error : new Error("Invalid consignment id")}
           onRetry={valid ? () => void detail.refetch() : undefined}
@@ -87,7 +87,7 @@ export default function EditConsignmentPage({
   return (
     <RequirePermission anyOf={CONSIGNMENT_ADMIN_PERMISSIONS.update}>
       <PageHeader
-        title="Edit consignment"
+        title="Edit shipment"
         description={
           record?.consignment.request_tracking_id ??
           record?.consignment.tracking_number ??

@@ -1,3 +1,4 @@
+import { formatDate } from "@/shared/lib/dates";
 /**
  * Shared by the tab's list and detail dialog, so a bill reads the same
  * amount and the same date regardless of which view it's in.
@@ -36,16 +37,8 @@ export function formatInvoiceAmount(
 }
 
 export function formatInvoiceDate(value: string | null | undefined): string {
-  if (!value) return "—";
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-
-  return date.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+  // QA FE-148: one date format everywhere ("23 Nov 2026").
+  return formatDate(value);
 }
 
 /** A bare quantity/rate figure — no currency symbol, trailing zeros trimmed. */

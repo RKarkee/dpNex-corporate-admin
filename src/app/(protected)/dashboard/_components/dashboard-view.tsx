@@ -52,11 +52,16 @@ export function DashboardView() {
         <div className="space-y-5">
           <DashboardTiles tiles={query.data.tiles} />
 
+          {/* Money cards only when the API sends them: without
+              `view_reports_financial` the keys are absent, and the grid closes
+              the gap instead of showing 0.00. */}
           <div className="grid gap-5 lg:grid-cols-2">
             <ConsignmentsSummaryCard data={query.data.consignments} />
-            <BillingSummaryCard data={query.data.billing} />
+            {query.data.billing ? <BillingSummaryCard data={query.data.billing} /> : null}
             <RequestsSummaryCard data={query.data.requests} />
-            <CollectionsSummaryCard data={query.data.collections} />
+            {query.data.collections ? (
+              <CollectionsSummaryCard data={query.data.collections} />
+            ) : null}
           </div>
 
           <div className="grid gap-5 lg:grid-cols-2">

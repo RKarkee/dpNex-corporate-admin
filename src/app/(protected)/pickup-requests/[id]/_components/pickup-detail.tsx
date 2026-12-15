@@ -30,6 +30,7 @@ import {
   partyName,
   pickupConsignments,
   place,
+  driverOf,
   vehicleLabel,
   type PickupConsignment,
   type PickupRequest,
@@ -42,7 +43,8 @@ import {
  * acting on first, then an overview grid, then the free text — so someone
  * moving between these screens does not have to relearn where things live.
  *
- * Read-only by design: no cancel or reschedule endpoint was published, and
+ * Read-only here; Cancel lives in the page header (POST …/cancel). No
+ * reschedule endpoint was published, and
  * `next_statuses` comes back empty, so this reports the workflow rather than
  * driving it.
  */
@@ -83,6 +85,7 @@ function Section({
 }
 
 export function PickupDetail({ pickup }: { pickup: PickupRequest }) {
+  const driver = driverOf(pickup);
   const time = formatTime(pickup.pickup_time);
   const boxes = Number(pickup.total_boxes ?? 0);
   const weight = Number(pickup.total_weight ?? 0);
@@ -171,12 +174,20 @@ export function PickupDetail({ pickup }: { pickup: PickupRequest }) {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Requested" value={formatDateTime(pickup.created_at)} />
           <Field
-            label="Assigned"
+            label="Driver"
             value={
-              pickup.assigned_at || pickup.assigned_to ? (
+              pickup.assigned_at || driver ? (
                 <>
-                  {pickup.assigned_to?.trim() ||
-                    (pickup.assigned_to_id ? `#${pickup.assigned_to_id}` : "—")}
+                  {driver?.name ??
+                    (pickup.assigned_to_id ? `Driver #${pickup.assigned_to_id}` : "—")}
+                  {driver?.phone ? (
+                    <a
+                      href={`tel:${driver.phone}`}
+                      className="block text-sm text-primary hover:underline"
+                    >
+                      {driver.phone}
+                    </a>
+                  ) : null}
                   {pickup.assigned_at ? (
                     <span className="block text-xs text-muted-foreground">
                       {formatDateTime(pickup.assigned_at)}

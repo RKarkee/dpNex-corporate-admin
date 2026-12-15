@@ -176,3 +176,24 @@ export interface TicketFilterValues {
   resolved_from: string;
   resolved_to: string;
 }
+
+/** Live docs: `support.reopen_days`. */
+export const REOPEN_DAYS = 7;
+
+/**
+ * Can this user reopen it? The docs: the person who raised it, within
+ * 7 days of it being resolved, also when already closed. The server checks
+ * again; this only decides whether to offer the button.
+ */
+export function canReopen(ticket: SupportTicket, userId: number | null | undefined): boolean {
+  const status = String(ticket.status).toUpperCase();
+  if (status !== "RESOLVED" && status !== "CLOSED") return false;
+  if (ticket.raised_by != null && userId != null && Number(ticket.raised_by) !== Number(userId)) {
+    return false;
+  }
+  const at = ticket.resolved_at ?? ticket.closed_at;
+  if (!at) return true; // No date on record: let the server decide.
+  const resolved = new Date(at).getTime();
+  if (Number.isNaN(resolved)) return true;
+  return Date.now() - resolved <= REOPEN_DAYS * 24 * 60 * 60 * 1000;
+}

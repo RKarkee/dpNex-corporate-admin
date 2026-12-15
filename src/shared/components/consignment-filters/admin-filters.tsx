@@ -23,6 +23,7 @@ import {
   MetaSelect,
   TriState,
 } from "./filter-atoms";
+import { StatusChipRow } from "./status-chip-row";
 import {
   AgentFilterCombobox,
   BatchFilterCombobox,
@@ -133,10 +134,10 @@ export function ConsignmentAdminFilters({
         </Button>
       </div>
 
-      <ChipMultiSelect
+      <StatusChipRow
         value={value.status}
-        onToggle={toggleIn("status")}
         options={statusOptions}
+        onChange={(status) => set({ status })}
       />
 
       {open ? (

@@ -20,6 +20,7 @@ import {
   statusLabel,
   type ConsignmentLocation,
 } from "../types";
+import { formatDate } from "@/shared/lib/dates";
 
 /**
  * One location, read-only.
@@ -70,7 +71,7 @@ export function LocationViewDialog({
               <Detail label="City" value={doc.city} />
               <Detail
                 label="Scan date"
-                value={doc.location_date?.slice(0, 10)}
+                value={formatDate(doc.location_date)}
               />
               <Detail label="Arrived at" value={shortDateTime(doc.arrived_at)} />
               <Detail label="Moved at" value={shortDateTime(doc.moved_at)} />

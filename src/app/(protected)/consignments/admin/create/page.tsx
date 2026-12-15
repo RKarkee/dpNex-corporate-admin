@@ -13,14 +13,14 @@ import { CONSIGNMENT_ADMIN_PERMISSIONS } from "../permissions";
 import { CreateConsignmentView } from "./_components/create-consignment-view";
 
 export const metadata: Metadata = {
-  title: "Create Consignment",
+  title: "Create Shipment",
 };
 
 export default function CreateConsignmentPage() {
   return (
     <RequirePermission anyOf={CONSIGNMENT_ADMIN_PERMISSIONS.create}>
       <PageHeader
-        title="Create Consignment"
+        title="Create Shipment"
         description="Step 2 of 2 — fill in the sender, receiver and contents."
         actions={
           <Button variant="outline" asChild>

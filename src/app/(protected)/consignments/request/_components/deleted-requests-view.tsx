@@ -23,6 +23,7 @@ import {
 import type { ConsignmentRequestListItem } from "../types";
 import { DeletedRequestsTable } from "./deleted-requests-table";
 import { RequestsTableSkeleton } from "./requests-table";
+import { useConsignmentPermissions } from "../_hooks/use-consignment-permissions";
 
 /**
  * The landing page's Deleted tab: soft-deleted requests with Restore as the
@@ -41,6 +42,7 @@ export function DeletedRequestsView() {
   const { data, isPending, isError, error, isFetching, refetch } =
     useDeletedConsignmentRequests(page, apiFilters, perPage);
   const restore = useRestoreConsignmentRequest();
+  const { canRestore } = useConsignmentPermissions();
 
   const items = data?.items ?? [];
 
@@ -121,7 +123,7 @@ export function DeletedRequestsView() {
           >
             <DeletedRequestsTable
               requests={items}
-              onRestore={setPendingRestore}
+              onRestore={canRestore ? setPendingRestore : undefined}
               restoringId={
                 restore.isPending ? (restore.variables ?? null) : null
               }
@@ -148,7 +150,7 @@ export function DeletedRequestsView() {
               <span className="font-medium text-foreground">
                 {pendingRestore.request_tracking_id || `#${pendingRestore.id}`}
               </span>{" "}
-              will move back to the Consignment Requests list.
+              will move back to the Requests list.
             </>
           ) : null
         }

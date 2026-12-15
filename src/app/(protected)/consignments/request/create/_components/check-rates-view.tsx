@@ -125,7 +125,7 @@ export function CheckRatesView() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form noValidate onSubmit={handleSubmit(onSubmit)}>
         <Card className="p-6 sm:p-8">
           <FieldGroup
             title="Check rates"

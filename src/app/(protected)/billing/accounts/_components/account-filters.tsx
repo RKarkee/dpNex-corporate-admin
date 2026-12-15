@@ -84,7 +84,7 @@ export function AccountFilters({
 
   return (
     <Card className="p-4 sm:p-5">
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form noValidate onSubmit={handleSubmit} className="space-y-4">
         {/* ── Primary row ──────────────────────────────────────────────── */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
           <FilterField

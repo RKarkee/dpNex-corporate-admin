@@ -6,7 +6,8 @@ import { KeyRound, Loader2 } from "lucide-react";
 
 import { fieldTexts, isApiError, retryAfterOf } from "@/shared/api/errors";
 import { resetCorporateUserPassword, type CorporateResetBody } from "@/shared/api/services/password.service";
-import { can } from "@/shared/auth/permissions";
+// Uncomment with RESET_PERMISSION below:
+// import { can } from "@/shared/auth/permissions";
 import { useOptionalSession } from "@/shared/auth/session-context";
 import { displayName, type User } from "@/shared/auth/types";
 import { AuthNotice, PasswordChecklist, PasswordInput } from "@/shared/components/auth";
@@ -27,8 +28,13 @@ import { usePasswordRules } from "@/shared/hooks/use-password-rules";
 import { missingRulesText } from "@/shared/lib/password-rules";
 import { cn } from "@/shared/lib/utils";
 
-/** `corporate_reset_user_password` (role corporate_admin). */
-export const RESET_PERMISSION = "corporate_reset_user_password";
+/**
+ * `corporate_reset_user_password` (role corporate_admin).
+ * TEMPORARILY NOT CHECKED: the name is not in the role payload yet (15 Dec),
+ * so the button showed for nobody. Uncomment this and the check in
+ * `useCanResetPassword` once backend adds the permission.
+ */
+// export const RESET_PERMISSION = "corporate_reset_user_password";
 
 type Mode = CorporateResetBody["mode"];
 
@@ -257,7 +263,8 @@ function ModeOption({
 export function useCanResetPassword(target: Pick<User, "id"> | null | undefined): boolean {
   const signedIn = useOptionalSession();
   if (!signedIn || !target || target.id === signedIn.id) return false;
-  return can(signedIn, RESET_PERMISSION);
+  // return can(signedIn, RESET_PERMISSION);
+  return true;
 }
 
 /** A primary "Reset password" button that opens the dialog. */

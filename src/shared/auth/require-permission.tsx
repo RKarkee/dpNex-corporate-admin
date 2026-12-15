@@ -3,6 +3,8 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
+import { homePathFor } from "@/shared/config/navigation";
+
 import { canAny } from "./permissions";
 import { useOptionalSession } from "./session-context";
 
@@ -49,8 +51,10 @@ export function RequirePermission({
 
   React.useEffect(() => {
     if (!settled || allowed || fallback !== null) return;
-    router.replace("/dashboard");
-  }, [settled, allowed, fallback, router]);
+    // The user's own start page, not /dashboard: the dashboard is itself
+    // permission-gated, so sending everyone there could loop (QA FE-113).
+    router.replace(homePathFor(user));
+  }, [settled, allowed, fallback, router, user]);
 
   if (!settled) return null;
   if (!allowed) return <>{fallback}</>;

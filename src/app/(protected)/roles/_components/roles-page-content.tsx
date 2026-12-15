@@ -116,7 +116,7 @@ export function RolesPageContent() {
                 type="search"
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
-                placeholder="Search roles…"
+                placeholder="Search role name…"
                 aria-label="Search roles"
                 className="h-10 pl-9"
               />

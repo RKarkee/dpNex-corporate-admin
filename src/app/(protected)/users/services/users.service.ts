@@ -16,6 +16,12 @@ import type { User, YesNo } from "@/shared/auth/types";
 export interface UserListParams {
   page?: number;
   perPage?: number;
+  /** Name or email (API: those two columns only, max 60 characters). */
+  search?: string;
+  /** `ACTIVE` or `DISABLED`. */
+  status?: "ACTIVE" | "DISABLED" | "";
+  /** A key from `GET /meta` → `user_type` (EXT, CRP, BCR, BRA, INT, ADM, SYS). */
+  userType?: string;
   signal?: AbortSignal;
 }
 
@@ -81,6 +87,9 @@ function readUsers(raw: unknown): User[] {
 export async function listUsers({
   page = 1,
   perPage = 15,
+  search,
+  status,
+  userType,
   signal,
 }: UserListParams = {}): Promise<UserListResult> {
   const response = await privateApiClient.request<unknown>(
@@ -88,7 +97,14 @@ export async function listUsers({
     "/corporate/users",
     undefined,
     {
-      params: { page, per_page: perPage },
+      // Blank values are dropped by the client, so an empty search sends nothing.
+      params: {
+        page,
+        per_page: perPage,
+        search: search?.trim().slice(0, 60),
+        status,
+        user_type: userType,
+      },
       // The table renders its own error card; the client's toast would double up.
       silent: true,
       signal,

@@ -34,7 +34,7 @@ export function ConsignmentLoadError({
     return (
       <EmptyState
         icon={FileQuestion}
-        title="Consignment not found"
+        title="Shipment not found"
         description="It may have been deleted, or the link may be wrong."
         action={
           <Button asChild>

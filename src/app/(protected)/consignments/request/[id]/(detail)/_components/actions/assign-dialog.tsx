@@ -95,7 +95,7 @@ function AssignForm({ requestId, onDone }: { requestId: number; onDone: () => vo
   const busy = assign.isPending;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form noValidate onSubmit={handleSubmit} className="space-y-5">
       <FieldShell label="Task" required error={errors.task_code}>
         {() => (
           <Combobox

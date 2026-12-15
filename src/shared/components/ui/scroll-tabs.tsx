@@ -86,7 +86,7 @@ export function ScrollTabs({
   }
 
   return (
-    <div className={cn("flex items-center gap-1", className)}>
+    <div className={cn("flex min-w-0 items-center gap-1", className)}>
       <ArrowButton
         direction="left"
         disabled={!canScrollLeft}
@@ -97,7 +97,7 @@ export function ScrollTabs({
         ref={listRef}
         role="radiogroup"
         aria-label={ariaLabel}
-        className="scrollbar-none flex flex-1 items-center gap-1 overflow-x-auto scroll-smooth"
+        className="scrollbar-none flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scroll-smooth"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {items.map((item) => {
@@ -165,6 +165,7 @@ function ArrowButton({
       // an announced "scroll left" button is noise, not navigation.
       aria-hidden
       tabIndex={-1}
+      aria-label={direction === "left" ? "Scroll left" : "Scroll right"}
       className={cn(
         "shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors",
         "hover:bg-accent hover:text-foreground",

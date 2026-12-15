@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/shared/components/ui/table";
 import { cn } from "@/shared/lib/utils";
+import { billTypeLabel, chargeName, lineSourceText } from "@/shared/billing/invoice-lines";
 
 import {
   formatEnumLabel,
@@ -70,6 +71,11 @@ export function InvoiceDetailContent({
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">Invoice</p>
             <h2 className="text-xl font-bold text-foreground">{invoice.invoice_no}</h2>
+            {billTypeLabel(invoice) ? (
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                {billTypeLabel(invoice)}
+              </p>
+            ) : null}
             <InvoiceStatusBadge status={invoice.status} label={invoice.status_label} />
           </div>
 
@@ -316,7 +322,7 @@ function ParticularsTable({ lines, currency }: { lines: InvoiceLine[]; currency:
                 return (
                   <TableRow key={line.id} className="bg-card">
                     <TableCell sticky="left" className="max-w-xs">
-                      <p className="truncate font-medium text-foreground">{line.particular}</p>
+                      <p className="truncate font-medium text-foreground">{chargeName(line.particular)}</p>
                       {line.description ? (
                         <p className="truncate text-xs text-muted-foreground">{line.description}</p>
                       ) : null}
@@ -342,6 +348,11 @@ function ParticularsTable({ lines, currency }: { lines: InvoiceLine[]; currency:
 
                     <TableCell className="text-right font-medium tabular-nums text-foreground">
                       {isMonetary ? formatInvoiceAmount(line.amount, currency) : "—"}
+                      {isMonetary && lineSourceText(line, currency) ? (
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          {lineSourceText(line, currency)}
+                        </span>
+                      ) : null}
                     </TableCell>
                   </TableRow>
                 );

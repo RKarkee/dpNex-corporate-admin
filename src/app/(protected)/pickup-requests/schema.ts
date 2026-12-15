@@ -15,12 +15,23 @@ import { DEFAULT_VEHICLE_TYPE, VEHICLE_TYPES } from "./types";
 
 export const REMARKS_MAX = 1000;
 
+/** Today as `YYYY-MM-DD` in the user's own time zone (not UTC). */
+function localToday(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 export const pickupSchema = z.object({
   /** Ids as strings, because that is what the picker and the URL deal in. */
   consignment_request_ids: z
     .array(z.string())
     .min(1, "Choose at least one consignment request"),
-  pickup_date: z.string().min(1, "Choose the pickup date"),
+  // API contract (QA): the pickup date cannot be in the past.
+  pickup_date: z
+    .string()
+    .min(1, "Choose the pickup date")
+    .refine((value) => value >= localToday(), "The pickup date cannot be in the past"),
   /** `H:i`. Optional — a date with no time is a valid booking. */
   pickup_time: z.string(),
   vehicle_type: z.enum(VEHICLE_TYPES),

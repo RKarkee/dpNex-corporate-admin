@@ -134,7 +134,7 @@ export function useCancelConsignment(id: number) {
   return useMutation({
     mutationFn: (payload: CancelPayload) => cancelConsignment(id, payload),
     onSuccess: async (result) => {
-      toast.success(result.message?.trim() || "Consignment cancelled");
+      toast.success(result.message?.trim() || "Shipment cancelled");
       await Promise.all([
         invalidate(),
         queryClient.invalidateQueries({ queryKey: locationKeys.all(String(id)) }),

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
+import type { QueryParams } from "@/shared/api/http/types";
 import {
   usePathname,
   useRouter,
@@ -239,8 +240,8 @@ export const applyListState = (
 /** Filter values → API query params (page / per_page added by the hook). */
 export const toApiFilters = (
   filters: ConsignmentAdminFilterValues,
-): Record<string, any> => {
-  const out: Record<string, any> = {};
+): QueryParams => {
+  const out: QueryParams = {};
   for (const [key, value] of Object.entries(filters)) {
     if (!isSet(value)) continue;
     if (isArrayKey(key) && isCsvApiKey(key)) {

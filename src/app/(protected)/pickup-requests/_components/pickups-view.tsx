@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Truck, TriangleAlert } from "lucide-react";
 
 import { isApiError } from "@/shared/api/errors";
@@ -10,25 +11,52 @@ import { Card, CardContent } from "@/shared/components/ui/card";
 import { Pagination } from "@/shared/components/ui/pagination";
 
 import { usePickupRequests } from "../_hooks/use-pickup-requests";
+import {
+  buildPickupListQuery,
+  countPickupFilters,
+  EMPTY_PICKUP_FILTERS,
+  parsePickupListState,
+  toPickupApiFilters,
+  type PickupListState,
+} from "../lib/pickup-params";
 import { NewPickupButton } from "./new-pickup-button";
+import { PickupFilters } from "./pickup-filters";
 import { PickupsTable, PickupsTableSkeleton } from "./pickups-table";
 
 /**
- * The pickup list: table, pagination, and the states it can be in.
+ * The pickup list: filters, table, pagination, and the states it can be in.
  *
- * Page is local state rather than a URL param, unlike the approval and ticket
- * lists. Those have filters worth sharing a link to; this endpoint publishes no
- * filters at all, so a query string would be page number and nothing else —
- * parsing and clamping for no benefit. Move it to the URL the day filters
- * arrive.
+ * Filters, page and rows per page live in the URL, so a filtered list can be
+ * shared and survives a reload (same as the approval and ticket lists).
  */
 export function PickupsView() {
-  const [page, setPage] = React.useState(1);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const state = parsePickupListState(searchParams);
+  const { filters, page, perPage } = state;
+
+  const go = (next: PickupListState) => {
+    const query = buildPickupListQuery(next);
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
+  const apiFilters = React.useMemo(() => toPickupApiFilters(filters), [filters]);
 
   const { data, isPending, isError, error, isFetching, refetch } =
-    usePickupRequests(page);
+    usePickupRequests(page, perPage, apiFilters);
 
   const items = data?.items ?? [];
+  const filtering = countPickupFilters(filters) > 0;
+
+  const filterBar = (
+    <PickupFilters
+      value={filters}
+      onChange={(next) => go({ filters: next, page: 1, perPage })}
+      onReset={() => go({ filters: EMPTY_PICKUP_FILTERS, page: 1, perPage })}
+      perPage={perPage}
+      onPerPageChange={(next) => go({ filters, page: 1, perPage: next })}
+    />
+  );
 
   if (isPending) return <PickupsTableSkeleton />;
 
@@ -55,13 +83,25 @@ export function PickupsView() {
     );
   }
 
-  if (items.length === 0) {
+  if (items.length === 0 && !filtering) {
     return (
       <EmptyState
         icon={Truck}
-        title="No pickups requested yet"
-        description="Book a van for consignments that are ready to collect, and the request will appear here with its status."
-        action={<NewPickupButton />}
+        title="No open pickups"
+        description="Book a van for consignments that are ready to collect. Completed and cancelled pickups are hidden until you show them."
+        action={
+          <div className="flex flex-wrap justify-center gap-2">
+            <NewPickupButton />
+            <Button
+              variant="outline"
+              onClick={() =>
+                go({ filters: { ...filters, include_closed: "true" }, page: 1, perPage })
+              }
+            >
+              Show completed and cancelled
+            </Button>
+          </div>
+        }
       />
     );
   }
@@ -69,17 +109,24 @@ export function PickupsView() {
   return (
     <Card>
       <CardContent className="p-0">
+        {filterBar}
         {/* Dimmed rather than swapped for a skeleton: on a page change the old
             rows are still meaningful, and replacing them makes the page
             flicker. */}
         <div className={isFetching ? "opacity-60 transition-opacity" : undefined}>
-          <PickupsTable pickups={items} />
+          {items.length === 0 ? (
+            <p className="px-4 py-12 text-center text-sm text-muted-foreground">
+              No pickups match these filters.
+            </p>
+          ) : (
+            <PickupsTable pickups={items} />
+          )}
         </div>
 
         <div className="border-t border-border px-4">
           <Pagination
             meta={data.meta}
-            onPageChange={setPage}
+            onPageChange={(next) => go({ filters, page: next, perPage })}
             disabled={isFetching}
           />
         </div>

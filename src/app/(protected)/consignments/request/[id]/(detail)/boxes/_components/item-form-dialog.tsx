@@ -151,7 +151,7 @@ export function ItemFormDialog({
             Loading item…
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-4 space-y-5">
+          <form noValidate onSubmit={handleSubmit} className="mt-4 space-y-5">
             <ItemFields
               value={form}
               onChange={patch}

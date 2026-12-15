@@ -46,6 +46,11 @@ export interface InvoiceLine {
   amount: string;
   source: InvoiceLineSource;
 
+  /** Added after 6 Oct: set when the line was charged in another currency. */
+  source_amount?: string | null;
+  source_currency?: string | null;
+  exchange_rate?: string | null;
+
   [key: string]: unknown;
 }
 
@@ -105,6 +110,9 @@ export interface InvoiceAmounts {
 export interface Invoice {
   id: number | string;
   invoice_no: string;
+  /** Added after 6 Oct: `BILL` or `OPENING_BALANCE`, with its display text. */
+  invoice_type?: string | null;
+  invoice_type_label?: string | null;
   invoice_date: string;
   due_date: string | null;
 
@@ -163,6 +171,10 @@ export interface StatementTotals {
   billed: string;
   paid: string;
   outstanding: string;
+  /** Added after 6 Oct: advance taken off bills in the period. */
+  advance_deducted?: string | null;
+  /** Added after 6 Oct: approved credit/debit notes in the period (signed). */
+  adjustments?: string | null;
 
   [key: string]: unknown;
 }
@@ -179,6 +191,8 @@ export interface StatementInvoiceRef {
   invoice_date: string;
   due_date: string | null;
   status: string;
+  /** Added after 6 Oct: `BILL` or `OPENING_BALANCE`. */
+  invoice_type?: string | null;
   currency: string;
   net_amount: string;
   paid_amount: string;

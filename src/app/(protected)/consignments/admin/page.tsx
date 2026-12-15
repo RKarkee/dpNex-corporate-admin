@@ -12,15 +12,15 @@ import { ConsignmentsTableSkeleton } from "./_components/consignments-table";
 import { CONSIGNMENT_ADMIN_PERMISSIONS } from "./permissions";
 
 export const metadata: Metadata = {
-  title: "Consignment Admin",
+  title: "Shipments",
 };
 
 export default function ConsignmentAdminPage() {
   return (
     <RequirePermission anyOf={CONSIGNMENT_ADMIN_PERMISSIONS.view}>
       <PageHeader
-        title="Consignment Admin"
-        description="Create, track and manage consignments across the network."
+        title="Shipments"
+        description="Create, track and manage your shipments."
         // actions={
         //   <Button asChild>
         //     <Link href="/consignments/admin/new">

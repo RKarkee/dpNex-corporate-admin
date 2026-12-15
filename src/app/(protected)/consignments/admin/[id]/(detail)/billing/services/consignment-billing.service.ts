@@ -2,7 +2,7 @@ import { ApiError } from "@/shared/api/errors";
 import { privateApiClient } from "@/shared/api/private-client";
 import type { PageMeta } from "@/shared/api/types";
 
-import type { BillingStatement, Invoice, InvoiceAdjustment, InvoiceLine, StatementPayment } from "../types";
+import type { Invoice, InvoiceAdjustment, InvoiceLine, StatementPayment } from "../types";
 
 /**
  * `/corporate/consignments/{consignmentId}/billings` — the bills raised
@@ -410,93 +410,24 @@ export async function downloadConsignmentInvoicePdf(
 }
 
 /**
- * `/corporate/consignments/{id}/billings/summary` — no confirmed schema, same
- * situation as the corporate-wide `/corporate/billing/summary`. Hands back
- * whatever record the envelope carries; `_lib/summarize-billing.ts` reads it
- * defensively from there.
+ * A proforma (draft) bill of this shipment as a PDF —
+ * `POST /corporate/consignments/{id}/billings` with `{ "mode": "PROFORMA" }`
+ * (Postman "New APIs", QA FE-154). Needs `print_billing`. Nothing is saved:
+ * it shows what the bill would be today.
  */
-export type ConsignmentBillingSummary = Record<string, unknown>;
-
-function readSummary(raw: unknown): ConsignmentBillingSummary {
-  if (!isRecord(raw)) return {};
-
-  const data = isRecord(raw.data) ? raw.data : undefined;
-  const candidates = [data?.summary, data?.billing_summary, data, raw.summary, raw];
-
-  for (const candidate of candidates) {
-    if (isRecord(candidate)) return candidate;
-  }
-
-  return {};
-}
-
-export async function fetchConsignmentBillingSummary(
+export async function downloadConsignmentProforma(
   consignmentId: number | string,
   signal?: AbortSignal,
-): Promise<ConsignmentBillingSummary> {
-  const raw = await privateApiClient.get<unknown>(`${basePath(consignmentId)}/summary`, {
-    silent: true,
-    signal,
-  });
+): Promise<Blob> {
+  const blob = await privateApiClient.post<Blob>(
+    basePath(consignmentId),
+    { mode: "PROFORMA" },
+    { responseType: "blob", signal },
+  );
 
-  return readSummary(raw);
-}
-
-/** Picks the statement object out of the envelope — `data.statement`, confirmed for the corporate-wide equivalent. */
-function readStatement(raw: unknown): Record<string, unknown> | null {
-  if (!isRecord(raw)) return null;
-
-  const data = isRecord(raw.data) ? raw.data : undefined;
-  const candidates = [data?.statement, data, raw.statement, raw];
-
-  for (const candidate of candidates) {
-    if (isRecord(candidate)) return candidate;
+  if (!(blob instanceof Blob) || blob.size === 0) {
+    throw new ApiError(502, "The proforma could not be generated. Please try again.");
   }
 
-  return null;
-}
-
-function normalizeStatement(record: Record<string, unknown>): BillingStatement {
-  return {
-    ...record,
-    period: isRecord(record.period) ? (record.period as BillingStatement["period"]) : { from: "", to: "" },
-    opening_balance: typeof record.opening_balance === "string" ? record.opening_balance : "0.0000",
-    closing_balance: typeof record.closing_balance === "string" ? record.closing_balance : "0.0000",
-    totals: isRecord(record.totals)
-      ? (record.totals as BillingStatement["totals"])
-      : { billed: "0.0000", paid: "0.0000", outstanding: "0.0000" },
-    invoices: Array.isArray(record.invoices)
-      ? (record.invoices.filter(isRecord) as BillingStatement["invoices"])
-      : [],
-    payments: Array.isArray(record.payments)
-      ? (record.payments.filter(isRecord) as BillingStatement["payments"])
-      : [],
-  };
-}
-
-export interface ConsignmentStatementParams {
-  consignmentId: number | string;
-  /** `YYYY-MM-DD`. */
-  from: string;
-  /** `YYYY-MM-DD`. */
-  to: string;
-  signal?: AbortSignal;
-}
-
-export async function fetchConsignmentBillingStatement({
-  consignmentId,
-  from,
-  to,
-  signal,
-}: ConsignmentStatementParams): Promise<BillingStatement> {
-  const raw = await privateApiClient.get<unknown>(`${basePath(consignmentId)}/statement`, {
-    params: { from, to },
-    silent: true,
-    signal,
-  });
-
-  const record = readStatement(raw);
-  if (!record) throw new ApiError(502, "The statement could not be generated. Please try again.");
-
-  return normalizeStatement(record);
+  return blob;
 }

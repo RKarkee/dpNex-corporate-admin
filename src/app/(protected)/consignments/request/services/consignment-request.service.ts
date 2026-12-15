@@ -1,5 +1,6 @@
 import { ApiError } from "@/shared/api/errors";
 import type { MutationResult } from "@/shared/api/http/create-client";
+import type { QueryParams } from "@/shared/api/http/types";
 import { privateApiClient } from "@/shared/api/private-client";
 import type { PageMeta } from "@/shared/api/types";
 
@@ -42,6 +43,8 @@ export const ENDPOINTS = {
   checkRates: "/corporate/check-rates",
   list: BASE,
   detail: (id: number | string) => `${BASE}/${id}`,
+  resubmit: (id: number | string) => `${BASE}/${id}/resubmit`,
+  logs: (id: number | string) => `${BASE}/${id}/logs`,
   boxes: (id: number | string) => `${BASE}/${id}/boxes`,
   box: (id: number | string, boxId: number | string) =>
     `${BASE}/${id}/boxes/${boxId}`,
@@ -128,7 +131,7 @@ export interface ConsignmentRequestListParams {
   page?: number;
   perPage?: number;
   /** All filter params (search, status[], via/integrator, dates…), sent to the API. */
-  filters?: Record<string, any>;
+  filters?: QueryParams;
   signal?: AbortSignal;
 }
 
@@ -415,4 +418,42 @@ export async function calculateWeightDimension(
     { silent: true, signal },
   );
   return Array.isArray(data) ? (data as WeightDimensionCheckResult[]) : [];
+}
+
+/**
+ * `POST /corporate/consignmentrequests/{id}/resubmit` with `{ comments }`
+ * (3–500 chars): send a request that was sent back for changes for review
+ * again, saying what was changed (Postman "New APIs", QA FE-107).
+ */
+export function resubmitConsignmentRequest(
+  id: number | string,
+  comments: string,
+): Promise<MutationResult> {
+  return privateApiClient.mutate("POST", ENDPOINTS.resubmit(id), { comments }, { silent: true });
+}
+
+/** One entry of `GET …/consignmentrequests/{id}/logs`. */
+export interface RequestLogEntry {
+  id?: number | string;
+  event?: string | null;
+  event_code?: string | null;
+  performed_at?: string | null;
+  performed_by?: { name?: string | null } | string | null;
+  remarks?: string | null;
+  meta?: unknown;
+  [key: string]: unknown;
+}
+
+/** The newest page of a request's history (used for the sent-back reason). */
+export async function fetchRequestLogs(
+  id: number | string,
+  signal?: AbortSignal,
+): Promise<RequestLogEntry[]> {
+  const page = await privateApiClient.paginated<RequestLogEntry>(ENDPOINTS.logs(id), {
+    unwrap: "logs",
+    params: { per_page: 50 },
+    silent: true,
+    signal,
+  });
+  return page.items;
 }

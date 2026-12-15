@@ -9,20 +9,9 @@
  * "CONSIGNMENT_PERMISSIONS.view is not iterable" at runtime. Constants shared
  * across the boundary belong in a module with no directive at all.
  *
- * Each capability lists several names because the backend's vocabulary for this
- * group is not settled — `/me` has been seen returning `view_consignment` and
- * `view_any_consignment` for the same capability, and the write names are not
- * confirmed. Any one grant is enough.
- *
- * That breadth is deliberate. `can()` only fails open when a user has *no*
- * permission data; once a real map arrives, matching is exact — and
- * `RequirePermission` does not hide a page, it redirects to the dashboard. So a
- * single wrong guess makes Edit look like it does nothing at all. Showing a
- * control the API then refuses is the recoverable direction, and the API is
- * what actually enforces this.
- *
- * When the real names are confirmed, cut each list to the one that is right.
- * This is the only place that needs editing.
+ * Names confirmed on 15 Dec against the role payload (`/me` roles with
+ * labels and `in_use`). Where the backend has an "own" and an "any" variant,
+ * both are listed: either is enough, and the API applies ownership.
  */
 export const CONSIGNMENT_PERMISSIONS: {
   view: string[];
@@ -32,20 +21,51 @@ export const CONSIGNMENT_PERMISSIONS: {
   updateStatus: string[];
   addCharges: string[];
   updateCharges: string[];
+  /** See the Charges tab at all. */
+  viewCharges: string[];
+  cancel: string[];
+  restore: string[];
+  addBoxes: string[];
+  updateBoxes: string[];
+  deleteBoxes: string[];
+  addItems: string[];
+  updateItems: string[];
+  deleteItems: string[];
+  generateLabel: string[];
+  printLabel: string[];
   bulkUpload: string[];
 } = {
+  // Names confirmed against the role payload (GET /corporate/me roles, 15 Dec).
+  // "own" + "any" variants: either is enough; the API applies ownership.
   view: ["view_consignment", "view_any_consignment"],
-  create: ["create_consignment", "add_consignment"],
-  update: ["update_consignment", "edit_consignment"],
-  delete: ["delete_consignment", "destroy_consignment"],
-  // Moving a request's status directly, outside the Locations tab.
-  // The status-specific grants, plus the plain update grants: the Locations
-  // tab — which also moves the status — is gated on those, and the corporate
-  // role may carry only them. One grant is enough; the API decides.
-  updateStatus: ["update_consignment_status", "update_tracking_status", "update_consignment", "edit_consignment"],
-  addCharges: ["add_consignment_charges"],
-  // Also gates deleting a charge — no separate delete grant is published.
-  updateCharges: ["update_consignment_charges"],
+  create: ["create_consignment"],
+  update: ["edit_consignment", "edit_any_consignment"],
+  delete: ["delete_consignment", "delete_any_consignment"],
+  // No status permission exists: edit_any_consignment "change status where
+  // the status rules allow it"; the record's own flag still applies.
+  // Plus the company decisions, which are status moves too: a company
+  // approver may hold only those (statuses are then filtered per decision).
+  updateStatus: [
+    "edit_consignment",
+    "edit_any_consignment",
+    "corporate_approve_consignment_request",
+    "corporate_reject_consignment_request",
+    "corporate_request_consignment_modification",
+  ],
+  // edit_consignment covers "boxes, items, charges and documents".
+  addCharges: ["edit_consignment", "edit_any_consignment"],
+  updateCharges: ["edit_consignment", "edit_any_consignment"],
+  viewCharges: ["view_consignment_charges"],
+  cancel: ["cancel_consignment_request", "cancel_consignment_request_any"],
+  restore: ["restore_consignment", "restore_any_consignment"],
+  addBoxes: ["add_boxes"],
+  updateBoxes: ["update_boxes"],
+  deleteBoxes: ["delete_boxes"],
+  addItems: ["add_items"],
+  updateItems: ["update_items"],
+  deleteItems: ["delete_items"],
+  generateLabel: ["generate_local_label"],
+  printLabel: ["print_label"],
   // Creating requests from a spreadsheet — the Bulk Upload tab. Confirmed name,
   // the same grant the staff console checks.
   bulkUpload: ["bulk_upload_consignment_requests"],
@@ -56,3 +76,14 @@ export const CONSIGNMENT_LIST_PERMISSIONS: string[] = [
   ...CONSIGNMENT_PERMISSIONS.view,
   ...CONSIGNMENT_PERMISSIONS.create,
 ];
+
+/**
+ * The company's own decisions on a request and the permission each needs
+ * (role payload labels, 15 Dec: "set a request to approved / rejected by
+ * corporate / modification required").
+ */
+export const COMPANY_DECISION_PERMISSIONS: Record<string, string> = {
+  APPROVED_BY_CORPORATE: "corporate_approve_consignment_request",
+  REJECTED_BY_CORPORATE: "corporate_reject_consignment_request",
+  MODIFICATION_REQUIRED_BY_CORPORATE: "corporate_request_consignment_modification",
+};

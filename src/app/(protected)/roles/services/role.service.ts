@@ -57,7 +57,9 @@ export function fetchRoles(
     params: {
       page: params.page ?? 1,
       per_page: params.per_page ?? 10,
-      search: params.search,
+      // The API filters roles by `name` (substring, max 60); it has no
+      // `search` parameter, so the box used to do nothing on the server.
+      name: params.search?.slice(0, 60),
     },
     signal,
   });

@@ -46,7 +46,7 @@ export function DashboardFilters({
   return (
     <Card className="mb-5">
       <CardContent className="py-5">
-        <form
+        <form noValidate
           onSubmit={handleSubmit}
           className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-3"
         >

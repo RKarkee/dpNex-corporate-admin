@@ -108,7 +108,7 @@ export function ConsignmentForm({
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit, toastFormErrors)} className="space-y-6">
+    <form noValidate onSubmit={handleSubmit(onSubmit, toastFormErrors)} className="space-y-6">
       {/* A blocked submit names every problem — where and what — rather than
           leaving the user to find a highlighted field that may be off screen. */}
       <ShipmentDetailsFields

@@ -128,7 +128,7 @@ export function RoleForm({
   const busy = loading || permissionsQuery.isLoading;
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form noValidate onSubmit={handleSubmit}>
       <PageHeader
         title={mode === "create" ? "Create role" : "Edit role"}
         description={

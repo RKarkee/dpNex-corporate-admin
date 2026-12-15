@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { PackageSearch } from "lucide-react";
 
+import { isApiError } from "@/shared/api/errors";
 import { Button } from "@/shared/components/ui/button";
+import { ConfirmDialog } from "@/shared/components/ui/confirm-dialog";
 import { Card } from "@/shared/components/ui/card";
 
 import { ConsignmentForm } from "../../../_components/consignment-form";
@@ -85,12 +87,25 @@ function parseQuotedBoxes(raw: string | null): QuotedBox[] {
 
 /** Today, as the `yyyy-mm-dd` a date input expects. */
 function today(): string {
-  return new Date().toISOString().slice(0, 10);
+  // Local date, not UTC: in Nepal (UTC+5:45) the UTC date is still
+  // yesterday before 05:45, which the "not in the past" rule refuses.
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 export function ConfirmRequestView() {
   const params = useSearchParams();
   const createRequest = useCreateConsignmentRequest();
+  // The last values sent, so "book again" can resend them unchanged.
+  const [lastValues, setLastValues] = React.useState<ConsignmentFormValues | null>(null);
+  const duplicateMessage = isApiError(createRequest.error)
+    ? createRequest.error.fieldError("confirm_duplicate")
+    : undefined;
+  // Closing the question hides it for that one answer; a new duplicate
+  // answer (a different error object) asks again.
+  const [dismissed, setDismissed] = React.useState<unknown>(null);
+  const duplicateAsked = Boolean(duplicateMessage) && dismissed !== createRequest.error;
 
   const rate = React.useMemo(() => parseRate(params.get("rate")), [params]);
   const packageType = params.get("package_type") ?? "";
@@ -184,9 +199,11 @@ export function ConfirmRequestView() {
 
       <ConsignmentForm
         defaultValues={defaultValues}
-        onSubmit={(values) =>
-          createRequest.mutate({ rate, packageType, values })
-        }
+        onSubmit={(values) => {
+          setLastValues(values);
+          createRequest.mutate({ rate, packageType, values });
+        }}
+        shipDateNotPast
         submitting={createRequest.isPending}
         submitLabel="Create request"
         submittingLabel="Creating…"
@@ -198,6 +215,27 @@ export function ConfirmRequestView() {
         }}
         error={createRequest.error}
         quotedBoxes={quotedBoxes.length > 0 ? quotedBoxes : undefined}
+      />
+
+      <ConfirmDialog
+        open={duplicateAsked && lastValues !== null}
+        onOpenChange={(open) => {
+          if (!open) setDismissed(createRequest.error);
+        }}
+        tone="default"
+        title="Book this shipment again?"
+        description={
+          duplicateMessage ||
+          "You booked the same shipment less than a minute ago."
+        }
+        confirmLabel="Yes, book again"
+        onConfirm={async () => {
+          if (!lastValues) return;
+          // Errors land on the form through `createRequest.error`.
+          await createRequest
+            .mutateAsync({ rate, packageType, values: lastValues, confirmDuplicate: true })
+            .catch(() => undefined);
+        }}
       />
     </div>
   );

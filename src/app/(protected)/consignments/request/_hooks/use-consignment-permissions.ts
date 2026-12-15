@@ -24,6 +24,17 @@ export interface ConsignmentPermissions {
   canUpdateStatus: boolean;
   canAddCharges: boolean;
   canUpdateCharges: boolean;
+  canViewCharges: boolean;
+  canCancel: boolean;
+  canRestore: boolean;
+  canAddBoxes: boolean;
+  canUpdateBoxes: boolean;
+  canDeleteBoxes: boolean;
+  canAddItems: boolean;
+  canUpdateItems: boolean;
+  canDeleteItems: boolean;
+  canGenerateLabel: boolean;
+  canPrintLabel: boolean;
   /** Creating requests from a spreadsheet — the Bulk Upload tab. */
   canBulkUpload: boolean;
 }
@@ -34,13 +45,22 @@ export function useConsignmentPermissions(): ConsignmentPermissions {
   return {
     canView: canAny(user, CONSIGNMENT_PERMISSIONS.view),
     canCreate: canAny(user, CONSIGNMENT_PERMISSIONS.create),
-    // Boxes and items have no permissions of their own — they are part of the
-    // request, so editing one is editing it.
     canUpdate: canAny(user, CONSIGNMENT_PERMISSIONS.update),
     canDelete: canAny(user, CONSIGNMENT_PERMISSIONS.delete),
     canUpdateStatus: canAny(user, CONSIGNMENT_PERMISSIONS.updateStatus),
     canAddCharges: canAny(user, CONSIGNMENT_PERMISSIONS.addCharges),
     canUpdateCharges: canAny(user, CONSIGNMENT_PERMISSIONS.updateCharges),
+    canViewCharges: canAny(user, CONSIGNMENT_PERMISSIONS.viewCharges),
+    canCancel: canAny(user, CONSIGNMENT_PERMISSIONS.cancel),
+    canRestore: canAny(user, CONSIGNMENT_PERMISSIONS.restore),
+    canAddBoxes: canAny(user, CONSIGNMENT_PERMISSIONS.addBoxes),
+    canUpdateBoxes: canAny(user, CONSIGNMENT_PERMISSIONS.updateBoxes),
+    canDeleteBoxes: canAny(user, CONSIGNMENT_PERMISSIONS.deleteBoxes),
+    canAddItems: canAny(user, CONSIGNMENT_PERMISSIONS.addItems),
+    canUpdateItems: canAny(user, CONSIGNMENT_PERMISSIONS.updateItems),
+    canDeleteItems: canAny(user, CONSIGNMENT_PERMISSIONS.deleteItems),
+    canGenerateLabel: canAny(user, CONSIGNMENT_PERMISSIONS.generateLabel),
+    canPrintLabel: canAny(user, CONSIGNMENT_PERMISSIONS.printLabel),
     canBulkUpload: canAny(user, CONSIGNMENT_PERMISSIONS.bulkUpload),
   };
 }

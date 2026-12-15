@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, RotateCcw } from "lucide-react";
 
 import { PageHeader } from "@/shared/components/page-header";
 import { Button } from "@/shared/components/ui/button";
@@ -13,7 +13,9 @@ import {
   useCloseSupportTicket,
 } from "../_hooks/use-close-support-ticket";
 import { useSupportTicket } from "../_hooks/use-support-ticket";
-import { isClosable, isResolved } from "../types";
+import { canReopen, isClosable, isResolved } from "../types";
+import { useOptionalSession } from "@/shared/auth/session-context";
+import { ReopenTicketDialog } from "./_components/reopen-ticket-dialog";
 import {
   TicketDetail,
   TicketDetailSkeleton,
@@ -36,6 +38,9 @@ export default function SupportTicketDetailPage({
   const [closeError, setCloseError] = React.useState<string | null>(null);
 
   const closable = Boolean(ticket && isClosable(ticket));
+  const user = useOptionalSession();
+  const reopenable = Boolean(ticket && canReopen(ticket, user?.id));
+  const [reopening, setReopening] = React.useState(false);
 
   /**
    * The server is the authority on whether a close is allowed — it refuses with
@@ -85,6 +90,17 @@ export default function SupportTicketDetailPage({
               action behind the guess. The dialog warns when no resolution is on
               record, and a refusal comes back with the server's own wording.
             */}
+            {reopenable ? (
+              <Button
+                variant="outline"
+                className="flex-1 sm:flex-none"
+                onClick={() => setReopening(true)}
+              >
+                <RotateCcw className="size-4" />
+                Reopen ticket
+              </Button>
+            ) : null}
+
             {closable ? (
               <Button
                 className="flex-1 sm:flex-none"
@@ -107,6 +123,15 @@ export default function SupportTicketDetailPage({
       ) : (
         <TicketDetail ticket={ticket} />
       )}
+
+      {ticket ? (
+        <ReopenTicketDialog
+          open={reopening}
+          onOpenChange={setReopening}
+          ticketId={ticket.id}
+          ticketNo={ticket.ticket_no}
+        />
+      ) : null}
 
       <ConfirmDialog
         open={confirming}

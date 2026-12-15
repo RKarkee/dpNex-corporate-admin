@@ -21,8 +21,8 @@ export function RateNotice() {
         <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
         <p className="text-muted-foreground">
           <span className="font-medium text-foreground">These rates are for reference only.</span>{" "}
-          To ship, go to <span className="font-medium text-foreground">Consignment Request</span>{" "}
-          and fill in the full form to create a new consignment.
+          To ship, go to <span className="font-medium text-foreground">Consignments → Requests</span>{" "}
+          and fill in the full form to book a shipment.
         </p>
       </div>
 
@@ -30,7 +30,7 @@ export function RateNotice() {
         href={CREATE_CONSIGNMENT_REQUEST_HREF}
         className="inline-flex shrink-0 items-center gap-1.5 self-start pl-7 font-medium text-primary underline-offset-4 hover:underline sm:self-auto sm:pl-0"
       >
-        Go to Consignment Request
+        Book a shipment
         <ArrowRight className="size-3.5" aria-hidden />
       </Link>
     </div>

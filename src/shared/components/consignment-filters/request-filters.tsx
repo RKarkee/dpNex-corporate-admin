@@ -16,13 +16,13 @@ import type { AsyncComboboxOption } from "@/shared/components/ui/async-combobox"
 
 import { useConsignmentMeta } from "./use-consignment-meta";
 import {
-  ChipMultiSelect,
   DebouncedInput,
   Field,
   GroupTitle,
   MetaSelect,
   TriState,
 } from "./filter-atoms";
+import { StatusChipRow } from "./status-chip-row";
 import {
   AgentFilterCombobox,
   BranchFilterCombobox,
@@ -86,13 +86,6 @@ export function ConsignmentRequestFilters({
       set({ [field]: option.value } as Partial<ConsignmentRequestFilterValues>);
     };
 
-  const toggleStatus = (key: string) =>
-    set({
-      status: value.status.includes(key)
-        ? value.status.filter((s) => s !== key)
-        : [...value.status, key],
-    });
-
   const activeCount = countActiveFilters(value);
 
   return (
@@ -131,10 +124,10 @@ export function ConsignmentRequestFilters({
         </Button>
       </div>
 
-      <ChipMultiSelect
+      <StatusChipRow
         value={value.status}
-        onToggle={toggleStatus}
         options={statusOptions}
+        onChange={(status) => set({ status })}
       />
 
       {open ? (

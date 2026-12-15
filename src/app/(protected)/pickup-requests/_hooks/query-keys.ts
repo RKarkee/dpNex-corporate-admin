@@ -10,7 +10,7 @@ export const pickupRequestKeys = {
   all: ["pickup-requests"] as const,
 
   lists: () => [...pickupRequestKeys.all, "list"] as const,
-  list: (params: { page: number; perPage: number }) =>
+  list: (params: { page: number; perPage: number; filters?: unknown }) =>
     [...pickupRequestKeys.lists(), params] as const,
 
   pickup: (id: number | string) => [...pickupRequestKeys.all, id] as const,

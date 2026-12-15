@@ -12,6 +12,9 @@ import type {
   ConsignmentEventEntry,
 } from "../../../../types";
 import { DetailActions } from "../actions/detail-actions";
+import { SentBackBanner } from "./sent-back-banner";
+import { ActivityLog } from "@/shared/components/activity-log";
+import { useConsignmentPermissions } from "../../../../_hooks/use-consignment-permissions";
 import { UpdatePartyDialog } from "../actions/update-party-dialog";
 import {
   AssignmentHistorySection,
@@ -41,6 +44,7 @@ import {
  * one cache entry for no reason.
  */
 export function OverviewTab({ id }: { id: number }) {
+  const { canGenerateLabel, canPrintLabel } = useConsignmentPermissions();
   const { data } = useConsignmentRequest(id);
   const { options: countryOptions } = useCountryOptions();
   const [editingParty, setEditingParty] = React.useState<"sender" | "receiver" | null>(
@@ -69,11 +73,14 @@ export function OverviewTab({ id }: { id: number }) {
 
   return (
     <div className="space-y-6">
+      {/* QA FE-107: sent back for changes → reason + Resubmit, at the top. */}
+      <SentBackBanner request={request} />
+
       {/* The workflow actions — room for more buttons as they arrive. */}
       <DetailActions request={request} />
 
       {/* Labels near the top: produce / download here, every version just below. */}
-      <LabelOptionsSection request={request} />
+      {canGenerateLabel || canPrintLabel ? <LabelOptionsSection request={request} /> : null}
     
 
       <StatusSection request={request} />
@@ -113,6 +120,9 @@ export function OverviewTab({ id }: { id: number }) {
       {Array.isArray(request.events) ? (
         <EventsSection events={request.events as ConsignmentEventEntry[]} />
       ) : null}
+
+      {/* Full history (GET …/logs): every status change and its note. */}
+      <ActivityLog path={`/corporate/consignmentrequests/${request.id}`} title="History" />
 
       {editingParty ? (
         <UpdatePartyDialog

@@ -43,6 +43,8 @@ export const sidebarNav: NavItem[] = [
   {
     title: "Dashboard",
     href: "/dashboard",
+    // QA FE-113. Keep in step with `dashboard/permissions.ts`.
+    anyPermission: ["view_reports_summary"],
     icon: LayoutDashboard,
   },
   {
@@ -73,16 +75,16 @@ export const sidebarNav: NavItem[] = [
     icon: Package,
     children: [
       {
-        title: "Consignment Request",
+        title: "Requests",
         href: "/consignments/request",
         icon: FileText,
         anyPermission: ["view_consignment", "create_consignment"],
       },
       {
-        title: "Consignment Admin",
+        title: "Shipments",
         href: "/consignments/admin",
         icon: Shield,
-        anyPermission: ["approve_consignment", "view_any_consignment"],
+        anyPermission: ["view_consignment", "view_any_consignment"],
       },
     ],
   },
@@ -90,58 +92,53 @@ export const sidebarNav: NavItem[] = [
     title: "Pickup Requests",
     href: "/pickup-requests",
     icon: Truck,
-    // No permission gate: booking a collection is open to every signed-in user
-    // of the corporate, and the API scopes the list to their own requests.
+    // The list API needs one of these (Postman). Keep in step with
+    // `pickup-requests/permissions.ts`.
+    anyPermission: ["view_pickup_request", "view_any_pickup_request", "manage_pickup_requests"],
   },
   {
     title: "Reports",
     icon: BarChart3,
+    // Each report is gated by the permission its API checks (QA FE-113);
+    // keep in step with `reports/*/permissions.ts`.
     children: [
       {
         title: "Consignment",
         href: "/reports/consignments",
         icon: FileBarChart2,
-        // Same view grants as the Consignment Admin section — this report
-        // surfaces the same organisation-wide consignment figures.
-        anyPermission: ["view_any_consignment", "approve_consignment", "view_consignment"],
+        // QA FE-113. Name from QA only: confirm with backend.
+        anyPermission: ["view_reports_operations"],
       },
       {
         title: "Customer",
         href: "/reports/customers",
         icon: Contact,
-        // No permission gate: no `view_customer`-style grant is published
-        // for this resource yet — see `reports/customers/permissions.ts`.
+        anyPermission: ["view_reports_summary"],
       },
       {
         title: "Requests",
         href: "/reports/requests",
         icon: ListChecks,
-        // Same view grants as the Consignment Request / Admin sections —
-        // this report covers the same pending/approved/rejected figures.
-        anyPermission: ["view_any_consignment", "approve_consignment", "view_consignment", "create_consignment"],
+        // QA FE-113. Name from QA only: confirm with backend.
+        anyPermission: ["view_reports_operations"],
       },
       {
         title: "Billing",
         href: "/reports/billing",
         icon: Receipt,
-        // No permission gate: no confirmed `view_billing`-style grant is
-        // published for this resource yet — see
-        // `reports/billing/permissions.ts` (same gap as Billing > Invoice).
+        anyPermission: ["view_reports_financial"],
       },
       {
         title: "Outstanding",
         href: "/reports/outstanding",
         icon: PiggyBank,
-        // No permission gate: same unconfirmed billing-grant gap as the
-        // Billing report — see `reports/outstanding/permissions.ts`.
+        anyPermission: ["view_reports_financial"],
       },
       {
         title: "Summary",
         href: "/reports/summary",
         icon: Layers,
-        // Same view grants as the Consignment report — this endpoint mixes
-        // consignment and billing figures with no resource-specific grant.
-        anyPermission: ["view_any_consignment", "approve_consignment", "view_consignment"],
+        anyPermission: ["view_reports_summary"],
       },
     ],
   },

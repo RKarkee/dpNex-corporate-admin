@@ -24,6 +24,11 @@ import {
 } from "./form-fields";
 import { ProfileImageField } from "./profile-image-field";
 import { RoleMultiSelect } from "./role-multi-select";
+import { can } from "@/shared/auth/permissions";
+import { useOptionalSession } from "@/shared/auth/session-context";
+
+/** "Give users roles" (role payload, 15 Dec). */
+const ASSIGN_ROLE_PERMISSION = "assign_role";
 
 /**
  * Add User / Edit user — one form, two modes.
@@ -132,7 +137,10 @@ export function UserForm({
   const [confirmationValue, setConfirmationValue] = React.useState("");
   const [policyError, setPolicyError] = React.useState<string | null>(null);
 
-  const roles = useQuery(rolesQuery);
+  // `assign_role` ("Give users roles"): without it the Roles section is
+  // hidden and no roles are sent.
+  const canAssignRoles = can(useOptionalSession(), ASSIGN_ROLE_PERMISSION);
+  const roles = useQuery({ ...rolesQuery, enabled: canAssignRoles });
 
   // The record stores an authenticated endpoint, not a file. Resolved here
   // rather than inside the field, whose job is preview and blob lifetime —
@@ -162,26 +170,55 @@ export function UserForm({
   const fieldError = (name: string): string | undefined =>
     isApiError(error) ? error.fieldError(name) : undefined;
 
+  /**
+   * QA FE-129: one kind of validation. The form is `noValidate` (no browser
+   * bubbles); every problem is listed under its field at once, and the first
+   * one in page order gets focus (FE-130).
+   */
+  const [clientErrors, setClientErrors] = React.useState<Record<string, string>>({});
+  const errorFor = (name: string): string | undefined => clientErrors[name] ?? fieldError(name);
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const form = new FormData(event.currentTarget);
     const password = String(form.get("password") ?? "");
     const confirmation = String(form.get("password_confirmation") ?? "");
+    const text = (key: string) => String(form.get(key) ?? "").trim();
 
-    if (!isEdit) {
-      const missing = missingRulesText(rules, password);
-      setPolicyError(missing);
-      if (missing) {
-        document.getElementById("password")?.focus();
-        return;
-      }
-      if (password !== confirmation) {
-        setPasswordError("The two passwords do not match.");
-        return;
-      }
+    const found: Record<string, string> = {};
+    if (!text("first_name")) found.first_name = "Enter the first name.";
+    if (!text("last_name")) found.last_name = "Enter the last name.";
+    if (!text("email")) found.email = "Enter the email address.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text("email"))) {
+      found.email = "Enter a valid email address, like name@company.com.";
     }
-    setPasswordError(null);
+    // API contract: phone 6–15 digits (an optional leading + and spaces allowed).
+    const phoneDigits = text("phone").replace(/[\s()+-]/g, "");
+    if (phoneDigits && !/^\d{6,15}$/.test(phoneDigits)) {
+      found.phone = "Enter 6 to 15 digits.";
+    }
+
+    let missing: string | null = null;
+    let mismatch: string | null = null;
+    if (!isEdit) {
+      missing = password ? missingRulesText(rules, password) : "Enter a password.";
+      if (!missing && password !== confirmation) mismatch = "The two passwords do not match.";
+    }
+    setClientErrors(found);
+    setPolicyError(missing);
+    setPasswordError(mismatch);
+
+    const order = ["first_name", "last_name", "email", "phone"];
+    const first =
+      order.find((key) => found[key]) ??
+      (missing ? "password" : mismatch ? "password_confirmation" : undefined);
+    if (first) {
+      const el = document.getElementById(first);
+      el?.scrollIntoView({ block: "center", behavior: "smooth" });
+      el?.focus({ preventScroll: true });
+      return;
+    }
 
     onSubmit({
       first_name: String(form.get("first_name") ?? "").trim(),
@@ -191,8 +228,8 @@ export function UserForm({
       password,
       password_confirmation: confirmation,
       disabled: form.get("disabled") === "Y" ? "Y" : "N",
-      roles: roleIds,
-      rolesChanged: !sameIds(roleIds, initialRoleIds),
+      roles: canAssignRoles ? roleIds : [],
+      rolesChanged: canAssignRoles && !sameIds(roleIds, initialRoleIds),
       image,
     });
   }
@@ -215,6 +252,7 @@ export function UserForm({
     <form
       key={user?.id ?? "create"}
       onSubmit={handleSubmit}
+      noValidate
       className="space-y-6"
     >
       <Card className="p-6 sm:p-8">
@@ -228,7 +266,7 @@ export function UserForm({
             required
             autoComplete="given-name"
             defaultValue={name.first}
-            error={fieldError("first_name")}
+            error={errorFor("first_name")}
           />
           <FormField
             name="last_name"
@@ -236,7 +274,7 @@ export function UserForm({
             required
             autoComplete="family-name"
             defaultValue={name.last}
-            error={fieldError("last_name")}
+            error={errorFor("last_name")}
           />
           <FormField
             name="email"
@@ -246,7 +284,7 @@ export function UserForm({
             autoComplete="email"
             placeholder="name@company.com"
             defaultValue={user?.email ?? ""}
-            error={fieldError("email")}
+            error={errorFor("email")}
           />
           <FormField
             name="phone"
@@ -255,7 +293,7 @@ export function UserForm({
             autoComplete="tel"
             hint="Optional"
             defaultValue={user?.phone ?? ""}
-            error={fieldError("phone")}
+            error={errorFor("phone")}
           />
           {/* Edit has no password card to host it, and a card holding one
               select reads as a mistake. */}
@@ -308,6 +346,7 @@ export function UserForm({
         </Card>
       )}
 
+      {canAssignRoles ? (
       <Card className="p-6 sm:p-8">
         <FormSection
           title="Roles"
@@ -328,6 +367,7 @@ export function UserForm({
           />
         </FormSection>
       </Card>
+      ) : null}
 
       <Card className="p-6 sm:p-8">
         <FormSection

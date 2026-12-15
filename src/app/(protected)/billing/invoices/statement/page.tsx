@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, Download, Search } from "lucide-react";
+import { ArrowLeft, Download, FileDown, Loader2, Search } from "lucide-react";
 
 import { RequirePermission } from "@/shared/auth/require-permission";
 import { PageHeader } from "@/shared/components/page-header";
@@ -12,6 +12,10 @@ import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 
 import { useBillingStatement } from "../_hooks/use-billing-statement";
+import { downloadBillingStatementPdf } from "../services/billing-statement.service";
+import { downloadBlob } from "../_lib/download-file";
+import { isApiError } from "@/shared/api/errors";
+import { toast } from "@/shared/components/toast";
 import { safeFileName } from "../_lib/download-file";
 import { INVOICE_PERMISSIONS } from "../permissions";
 import { StatementResults } from "./_components/statement-results";
@@ -51,6 +55,20 @@ export default function BillingStatementPage() {
     setRange({ from: draftFrom, to: draftTo });
   }
 
+  const [pdfBusy, setPdfBusy] = React.useState(false);
+  async function handleDownloadPdf() {
+    setPdfBusy(true);
+    try {
+      const blob = await downloadBillingStatementPdf({ from: range.from, to: range.to });
+      downloadBlob(blob, safeFileName(`statement-${range.from}-to-${range.to}`, "pdf"));
+    } catch (error) {
+      if (isApiError(error)) toast.error({ title: "Could not download PDF", message: error.message });
+      else toast.error(error);
+    } finally {
+      setPdfBusy(false);
+    }
+  }
+
   function handleDownloadCsv() {
     if (!statement) return;
 
@@ -60,6 +78,8 @@ export default function BillingStatementPage() {
       ["Billed", statement.totals.billed],
       ["Paid", statement.totals.paid],
       ["Outstanding", statement.totals.outstanding],
+      ["Advance taken off bills", statement.totals.advance_deducted ?? ""],
+      ["Approved adjustments", statement.totals.adjustments ?? ""],
       ["Closing balance", statement.closing_balance],
       [],
       ["Invoices"],
@@ -103,6 +123,16 @@ export default function BillingStatementPage() {
               </Link>
             </Button>
 
+            <Button
+              variant="outline"
+              className="flex-1 sm:flex-none"
+              disabled={!statement || pdfBusy}
+              onClick={() => void handleDownloadPdf()}
+            >
+              {pdfBusy ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />}
+              Download PDF
+            </Button>
+
             <Button className="flex-1 sm:flex-none" disabled={!statement} onClick={handleDownloadCsv}>
               <Download className="size-4" />
               Download CSV
@@ -113,7 +143,7 @@ export default function BillingStatementPage() {
 
       <Card className="mb-5">
         <CardContent className="py-5">
-          <form
+          <form noValidate
             onSubmit={handleSubmit}
             className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-3"
           >

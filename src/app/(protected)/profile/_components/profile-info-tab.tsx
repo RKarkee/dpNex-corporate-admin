@@ -264,7 +264,7 @@ export function ProfileInfoTab({
       : undefined;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       {unreadable ? (
         <Notice
           tone="warning"

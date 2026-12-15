@@ -33,6 +33,11 @@ export interface InvoiceLine {
   amount: string;
   source: InvoiceLineSource;
 
+  /** Added after 6 Oct: set when the line was charged in another currency. */
+  source_amount?: string | null;
+  source_currency?: string | null;
+  exchange_rate?: string | null;
+
   [key: string]: unknown;
 }
 
@@ -116,6 +121,9 @@ export interface InvoiceAmounts {
 export interface Invoice {
   id: number | string;
   invoice_no: string;
+  /** Added after 6 Oct: `BILL` or `OPENING_BALANCE`, with its display text. */
+  invoice_type?: string | null;
+  invoice_type_label?: string | null;
   invoice_date: string;
   due_date: string | null;
 

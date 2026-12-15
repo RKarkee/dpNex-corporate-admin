@@ -33,7 +33,7 @@ interface BatchRowsTableProps {
    * shared `<Table>` isn't used because its own horizontal-scroll wrapper
    * would become the scroll box and unpin the header.
    */
-  scrollRef?: React.Ref<HTMLDivElement>;
+  scrollRef?: React.RefObject<HTMLDivElement | null>;
   /** Rendered inside the scroll box, under the table — e.g. a load-more sentinel. */
   children?: React.ReactNode;
 }
@@ -41,16 +41,9 @@ interface BatchRowsTableProps {
 export function BatchRowsTable({ rows, scrollRef, children }: BatchRowsTableProps) {
   // This box is the horizontal scroller too, so the first column (row number)
   // pins to its left edge — the box needs the scroll-edge flags for that.
-  const boxRef = React.useRef<HTMLDivElement>(null);
+  const ownRef = React.useRef<HTMLDivElement>(null);
+  const boxRef = scrollRef ?? ownRef;
   useTableScrollEdges(boxRef);
-  const setBox = React.useCallback(
-    (node: HTMLDivElement | null) => {
-      boxRef.current = node;
-      if (typeof scrollRef === "function") scrollRef(node);
-      else if (scrollRef) scrollRef.current = node;
-    },
-    [scrollRef],
-  );
 
   const keys: string[] = [];
   for (const row of rows.slice(0, 50)) {
@@ -62,7 +55,7 @@ export function BatchRowsTable({ rows, scrollRef, children }: BatchRowsTableProp
   ];
 
   return (
-    <div ref={setBox} className="group/table isolate max-h-[28rem] overflow-auto">
+    <div ref={boxRef} className="group/table isolate max-h-[28rem] overflow-auto">
       <table className="w-full min-w-[720px] caption-bottom text-sm">
       <TableHeader>
         <TableRow>

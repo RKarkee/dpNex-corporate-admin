@@ -169,7 +169,7 @@ export function CreateRequestDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={onSubmit} className="space-y-5">
+        <form noValidate onSubmit={onSubmit} className="space-y-5">
           <div className="space-y-2">
             <label
               htmlFor="approval-request-type"

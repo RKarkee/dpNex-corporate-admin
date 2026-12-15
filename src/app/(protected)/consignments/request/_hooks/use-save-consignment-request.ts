@@ -30,6 +30,11 @@ interface CreateArgs {
   rate: RateOption;
   packageType: string;
   values: ConsignmentFormValues;
+  /**
+   * Sent after the user agrees to book again: the API answers 422 under
+   * `confirm_duplicate` when the same booking comes twice within 60 s.
+   */
+  confirmDuplicate?: boolean;
 }
 
 export function useCreateConsignmentRequest() {
@@ -37,8 +42,11 @@ export function useCreateConsignmentRequest() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ rate, packageType, values }: CreateArgs) =>
-      createConsignmentRequest(buildCreatePayload(rate, packageType, values)),
+    mutationFn: ({ rate, packageType, values, confirmDuplicate }: CreateArgs) =>
+      createConsignmentRequest({
+        ...buildCreatePayload(rate, packageType, values),
+        ...(confirmDuplicate ? { confirm_duplicate: true } : {}),
+      }),
 
     onSuccess: async (result) => {
       toast.success(result.message?.trim() || "Consignment request created");

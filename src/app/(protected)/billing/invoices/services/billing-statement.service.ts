@@ -78,3 +78,25 @@ export async function fetchBillingStatement({
 
   return normalizeStatement(record);
 }
+
+/**
+ * The same statement as a PDF — `format=pdf` (Postman "changed APIs",
+ * added after 6 Oct). Not `silent`: a download has no inline error state.
+ */
+export async function downloadBillingStatementPdf({
+  from,
+  to,
+  signal,
+}: BillingStatementParams): Promise<Blob> {
+  const blob = await privateApiClient.get<Blob>("/corporate/billing/statement", {
+    params: { from, to, format: "pdf" },
+    responseType: "blob",
+    signal,
+  });
+
+  if (!(blob instanceof Blob) || blob.size === 0) {
+    throw new ApiError(502, "The statement PDF could not be generated. Please try again.");
+  }
+
+  return blob;
+}

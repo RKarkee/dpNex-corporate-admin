@@ -48,7 +48,13 @@ export const DebouncedInput: React.FC<{
   transform,
 }) => {
   const [local, setLocal] = React.useState(value);
-  React.useEffect(() => setLocal(value), [value]);
+  // Follow outside changes (a cleared filter, back/forward) without an
+  // effect: adjust the local copy during render when the prop moves.
+  const [synced, setSynced] = React.useState(value);
+  if (value !== synced) {
+    setSynced(value);
+    setLocal(value);
+  }
   React.useEffect(() => {
     if (local === value) return;
     const t = setTimeout(() => onCommit(local), 400);

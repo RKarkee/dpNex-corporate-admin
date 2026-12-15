@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { CalendarRange, Receipt, Search } from "lucide-react";
+import Link from "next/link";
+import { CalendarRange, FileDown, Loader2, Receipt, Search } from "lucide-react";
 
 import { EmptyState } from "@/shared/components/empty-state";
 import { Button } from "@/shared/components/ui/button";
@@ -9,12 +10,13 @@ import { Card, CardContent } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
 import { Pagination } from "@/shared/components/ui/pagination";
 
+import { useInvoicePermissions } from "@/app/(protected)/billing/invoices/_hooks/use-invoice-permissions";
+
 import { useConsignmentInvoices } from "../_hooks/use-consignment-invoices";
+import { useDownloadConsignmentProforma } from "../_hooks/use-download-consignment-proforma";
 import type { Invoice } from "../types";
-import { BillingSummary } from "./billing-summary";
 import { InvoicesErrorState } from "./invoices-error-state";
 import { InvoicesTable, InvoicesTableSkeleton } from "./invoices-table";
-import { StatementDialog } from "./statement-dialog";
 
 const PER_PAGE = 10;
 
@@ -27,19 +29,20 @@ function matches(invoice: Invoice, term: string): boolean {
 /**
  * The Billing tab: this consignment's own bills.
  *
- * A standalone sibling of `billing/invoices` — same list/detail/PDF/summary/
- * statement feature set, scoped to one consignment via
- * `/corporate/consignments/{id}/billings`. "View bill" opens its own page
- * (`/consignments/admin/{id}/billing/{invoiceId}`, outside the tab shell) —
- * a bill is a document to read or print, not a record best viewed inline.
- * "Bill statement" stays a dialog, following the same convention the
- * Documents and Boxes tabs use for viewing something from within a tab
- * without leaving it.
+ * Lists `/corporate/consignments/{id}/billings`. "View bill" opens its own
+ * page (`/consignments/admin/{id}/billing/{invoiceId}`) — a bill is a document
+ * to read or print.
+ *
+ * No per-consignment summary or statement: `…/billings/summary` and
+ * `…/billings/statement` do not exist (QA FE-146, 404). A statement is of the
+ * whole account, so the button opens the account statement page, which uses
+ * `GET /corporate/billing/statement`.
  */
 export function BillingTab({ consignmentId }: { consignmentId: string }) {
   const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
-  const [statementOpen, setStatementOpen] = React.useState(false);
+  const { canViewStatement, canPrint } = useInvoicePermissions();
+  const proforma = useDownloadConsignmentProforma(consignmentId);
 
   const { data, isPending, isError, error, isFetching, refetch } = useConsignmentInvoices(
     consignmentId,
@@ -65,13 +68,33 @@ export function BillingTab({ consignmentId }: { consignmentId: string }) {
             Invoices billed against this consignment.
           </p>
         </div>
-        <Button variant="outline" className="w-full sm:w-auto" onClick={() => setStatementOpen(true)}>
-          <CalendarRange className="size-4" />
-          Bill statement
-        </Button>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          {canPrint ? (
+            <Button
+              variant="outline"
+              className="w-full sm:w-auto"
+              disabled={proforma.isPending}
+              onClick={() => proforma.mutate()}
+              title="A draft bill of this shipment's charges as of today"
+            >
+              {proforma.isPending ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+              ) : (
+                <FileDown className="size-4" aria-hidden />
+              )}
+              Download proforma
+            </Button>
+          ) : null}
+          {canViewStatement ? (
+            <Button asChild variant="outline" className="w-full sm:w-auto">
+              <Link href="/billing/invoices/statement">
+                <CalendarRange className="size-4" aria-hidden />
+                Account statement
+              </Link>
+            </Button>
+          ) : null}
+        </div>
       </div>
-
-      <BillingSummary consignmentId={consignmentId} />
 
       {isPending ? (
         <InvoicesTableSkeleton />
@@ -125,12 +148,6 @@ export function BillingTab({ consignmentId }: { consignmentId: string }) {
           </CardContent>
         </Card>
       )}
-
-      <StatementDialog
-        consignmentId={consignmentId}
-        open={statementOpen}
-        onOpenChange={setStatementOpen}
-      />
     </div>
   );
 }

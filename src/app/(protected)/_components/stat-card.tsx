@@ -18,9 +18,15 @@ interface StatCardProps {
 
 export function StatCard({ label, value, hint, tone = "navy" }: StatCardProps) {
   return (
-    <Card className="p-6">
+    // `@container` + `min-w-0`: the number sizes to the card's own width, not
+    // the screen's, so a long amount ("NPR 12,345,678.90") never spills out of
+    // a narrow card (5 across on wide screens). As a last resort it wraps.
+    <Card className="@container min-w-0 p-5 sm:p-6">
       <p className={cn("text-sm font-semibold", toneClass[tone])}>{label}</p>
-      <p className="mt-4 text-4xl font-bold tracking-tight text-foreground tabular-nums">
+      <p
+        className="mt-3 text-2xl leading-tight font-bold tracking-tight text-foreground tabular-nums [overflow-wrap:anywhere] @min-[15rem]:text-3xl @min-[19rem]:mt-4 @min-[19rem]:text-4xl"
+        title={typeof value === "string" ? value : String(value)}
+      >
         {value}
       </p>
       <p className="mt-3 text-sm text-muted-foreground">{hint}</p>

@@ -29,11 +29,8 @@ export function useReplyToTicket(id: number | string) {
   return useMutation({
     mutationFn: (payload: ReplyPayload) => replyToSupportTicket(id, payload),
 
-    onSuccess: async (result, payload) => {
-      toast.success(
-        result.message?.trim() ||
-          (payload.isInternal ? "Internal note added" : "Reply sent"),
-      );
+    onSuccess: async (result) => {
+      toast.success(result.message?.trim() || "Reply sent");
       await queryClient.invalidateQueries({ queryKey: supportTicketKeys.all });
     },
 

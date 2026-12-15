@@ -63,8 +63,9 @@ export function UsersTable({ users, onDelete, deletingId }: UsersTableProps) {
       <Table className={TABLE_DENSITY}>
         <TableHeader>
           <TableRow className="bg-card hover:bg-transparent">
-            <TableHead sticky="left" className="w-12 sm:w-16">User</TableHead>
-            <TableHead>Name</TableHead>
+            <TableHead className="w-12 sm:w-16">User</TableHead>
+            {/* The name is what identifies the row, so it is the pinned column. */}
+            <TableHead sticky="left">Name</TableHead>
             <TableHead className="hidden md:table-cell">Email</TableHead>
             <TableHead className="hidden lg:table-cell">Phone</TableHead>
             <TableHead className="hidden sm:table-cell">Status</TableHead>
@@ -86,11 +87,11 @@ export function UsersTable({ users, onDelete, deletingId }: UsersTableProps) {
               // inherit — without it the scrolled rows show through.
               className={cn("bg-card", deletingId === user.id && "opacity-50")}
             >
-              <TableCell sticky="left">
+              <TableCell>
                 <UserAvatar user={user} />
               </TableCell>
 
-              <TableCell className="max-w-34 sm:max-w-xs">
+              <TableCell sticky="left" className="max-w-34 sm:max-w-xs">
                 <p className="truncate font-medium text-foreground">
                   {displayName(user)}
                   {user.id === signedInId ? (
@@ -165,8 +166,9 @@ export function UsersTableSkeleton({ rows = 6 }: { rows?: number }) {
       <Table className={TABLE_DENSITY}>
         <TableHeader>
           <TableRow className="bg-card hover:bg-transparent">
-            <TableHead sticky="left" className="w-12 sm:w-16">User</TableHead>
-            <TableHead>Name</TableHead>
+            <TableHead className="w-12 sm:w-16">User</TableHead>
+            {/* The name is what identifies the row, so it is the pinned column. */}
+            <TableHead sticky="left">Name</TableHead>
             <TableHead className="hidden md:table-cell">Email</TableHead>
             <TableHead className="hidden lg:table-cell">Phone</TableHead>
             <TableHead className="hidden sm:table-cell">Status</TableHead>
@@ -179,10 +181,10 @@ export function UsersTableSkeleton({ rows = 6 }: { rows?: number }) {
         <TableBody aria-hidden>
           {Array.from({ length: rows }, (_, index) => (
             <TableRow key={index} className="bg-card hover:bg-transparent">
-              <TableCell sticky="left">
+              <TableCell>
                 <Skeleton className="size-9 rounded-full" />
               </TableCell>
-              <TableCell className="max-w-34 sm:max-w-xs">
+              <TableCell sticky="left" className="max-w-34 sm:max-w-xs">
                 <Skeleton className="h-3.5 w-32" />
               </TableCell>
               <TableCell className="hidden md:table-cell">

@@ -16,9 +16,11 @@ export function useInvoicePermissions() {
 
   return React.useMemo(
     () => ({
+      canView: can(user, INVOICE_PERMISSIONS.view),
       canPrint: can(user, INVOICE_PERMISSIONS.print),
       canViewSummary: can(user, INVOICE_PERMISSIONS.summary),
       canViewStatement: can(user, INVOICE_PERMISSIONS.statement),
+      canReportPayment: can(user, INVOICE_PERMISSIONS.reportPayment),
     }),
     [user],
   );

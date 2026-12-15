@@ -60,6 +60,8 @@ export function UserMenu() {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
+            // QA FE-132: on phones the name is hidden, leaving only initials.
+            aria-label={`Account menu: ${name}`}
             className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2.5 text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 sm:pr-3"
           >
             <Avatar className="size-8">

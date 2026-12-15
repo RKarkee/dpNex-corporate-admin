@@ -125,7 +125,7 @@ function ReassignForm({
   const busy = reassign.isPending;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form noValidate onSubmit={handleSubmit} className="space-y-5">
       <FieldShell label="Reassign to" required error={errors.assigned_to}>
         {() => (
           <AsyncCombobox

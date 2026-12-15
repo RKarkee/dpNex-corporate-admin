@@ -3,6 +3,7 @@
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 
 import { isApiError } from "@/shared/api/errors";
+import type { QueryParams } from "@/shared/api/http/types";
 import { toast } from "@/shared/components/toast";
 
 import {
@@ -34,7 +35,7 @@ import { consignmentAdminKeys } from "./query-keys";
  */
 export function useConsignments(
   page: number,
-  filters: Record<string, any> = {},
+  filters: QueryParams = {},
   perPage = 15,
 ) {
   return useQuery({

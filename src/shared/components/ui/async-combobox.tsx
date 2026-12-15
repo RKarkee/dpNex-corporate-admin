@@ -79,6 +79,12 @@ export interface AsyncComboboxProps {
   clearable?: boolean;
   clearLabel?: string;
   "aria-invalid"?: boolean;
+  /** Ties the trigger to a field label (`<label htmlFor={id}>`) and lets focus-first-error reach it. */
+  id?: string;
+  /** Accessible name when there is no visible label; defaults to the placeholder (QA FE-132). */
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
 }
 
 export function AsyncCombobox({
@@ -99,6 +105,10 @@ export function AsyncCombobox({
   clearable = false,
   clearLabel = "Clear",
   "aria-invalid": ariaInvalid,
+  id,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
 }: AsyncComboboxProps) {
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
@@ -204,6 +214,16 @@ export function AsyncCombobox({
           type="button"
           variant="outline"
           role="combobox"
+          id={id}
+          aria-label={
+            ariaLabelledBy
+              ? undefined
+              : [ariaLabel ?? placeholder, selectedLabel || (multiple ? "" : value)]
+                  .filter(Boolean)
+                  .join(": ")
+          }
+          aria-labelledby={ariaLabelledBy}
+          aria-describedby={ariaDescribedBy}
           aria-expanded={open}
           aria-invalid={ariaInvalid}
           disabled={disabled}

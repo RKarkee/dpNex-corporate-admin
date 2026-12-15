@@ -6,4 +6,7 @@
  * (see their own comments) — so this report is left without a permission
  * gate rather than guessing a name the backend may never enforce.
  */
-export const OUTSTANDING_REPORT_PERMISSIONS: string[] = [];
+/** QA FE-113: money reports need `view_reports_financial`. */
+export const OUTSTANDING_REPORT_PERMISSIONS: string[] = [
+  "view_reports_financial",
+];

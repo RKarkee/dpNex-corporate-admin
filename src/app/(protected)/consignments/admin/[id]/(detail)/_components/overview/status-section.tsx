@@ -5,6 +5,7 @@ import { optionLabel, useMetaOptions } from "@/shared/hooks/use-meta-options";
 import { StatusBadge, UrgencyBadge } from "../../../../_components/status-badges";
 import type { ConsignmentDetail } from "../../../../types";
 import { Field, Section } from "../detail-primitives";
+import { formatDate } from "@/shared/lib/dates";
 
 /**
  * Where this consignment stands. Status and urgency are badges rather than
@@ -38,7 +39,7 @@ export function StatusSection({
         />
       </div>
 
-      <Field label="Ship date" value={consignment.ship_date} />
+      <Field label="Ship date" value={formatDate(consignment.ship_date)} />
       <Field label="Reference" value={consignment.shipper_reference_code} />
     </Section>
   );

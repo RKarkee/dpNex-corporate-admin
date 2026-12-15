@@ -2,6 +2,8 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import type { QueryParams } from "@/shared/api/http/types";
+
 import { listConsignmentRequests } from "../services/consignment-request.service";
 import { consignmentRequestKeys } from "./query-keys";
 
@@ -19,7 +21,7 @@ import { consignmentRequestKeys } from "./query-keys";
  */
 export function useConsignmentRequests(
   page: number,
-  filters: Record<string, any> = {},
+  filters: QueryParams = {},
   perPage = 15,
 ) {
   return useQuery({

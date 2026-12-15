@@ -28,7 +28,7 @@ type OpenDialog = "status" | "event" | "assign" | "reassign" | "cancel" | null;
  */
 export function DetailActions({ consignment }: { consignment: ConsignmentDetail }) {
   const [open, setOpen] = React.useState<OpenDialog>(null);
-  const { canUpdateStatus } = useConsignmentAdminPermissions();
+  const { canUpdateStatus, canCancel: mayCancel } = useConsignmentAdminPermissions();
 
   const statuses = consignment.next_statuses ?? [];
   const showUpdateStatus =
@@ -40,10 +40,10 @@ export function DetailActions({ consignment }: { consignment: ConsignmentDetail 
     typeof consignment.current_assignee_id === "number" ? consignment.current_assignee_id : null;
   // const isAssigned = currentAssigneeId !== null;
 
-  // Cancel is offered until the consignment is cancelled. No flag is published for
-  // it; an explicit `can_cancel: false`, should the API send one, also hides it.
-  // const canCancel =
-  //   consignment.can_cancel !== false && !/CANCEL/i.test(String(consignment.status ?? ""));
+  // Needs cancel_consignment or cancel_consignment_any; hidden once cancelled,
+  // or when the record says `can_cancel: false`.
+  const canCancel =
+    mayCancel && consignment.can_cancel !== false && !/CANCEL/i.test(String(consignment.status ?? ""));
 
   const close = (next: boolean) => {
     if (!next) setOpen(null);
@@ -76,12 +76,12 @@ export function DetailActions({ consignment }: { consignment: ConsignmentDetail 
           </Button>
         )} */}
 
-        {/* {canCancel ? ( */}
+        {canCancel ? (
           <Button size="sm" variant="destructive" onClick={() => setOpen("cancel")}>
             <Ban className="size-4" aria-hidden />
             Cancel
           </Button>
-        {/* ) : null} */}
+        ) : null}
       </div>
 
       {showUpdateStatus ? (
@@ -104,14 +104,14 @@ export function DetailActions({ consignment }: { consignment: ConsignmentDetail 
         open={open === "reassign"}
         onOpenChange={close}
       />
-      {/* {canCancel ? ( */}
+      {canCancel ? (
         <CancelDialog
           consignmentId={consignment.id}
           label={consignment.request_tracking_id || consignment.tracking_number || `#${consignment.id}`}
           open={open === "cancel"}
           onOpenChange={close}
         />
-      {/* ) : null} */}
+      ) : null}
     </>
   );
 }

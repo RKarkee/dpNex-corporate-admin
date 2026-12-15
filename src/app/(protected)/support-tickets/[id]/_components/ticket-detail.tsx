@@ -21,6 +21,8 @@ import {
   isUnassigned,
   type SupportTicket,
 } from "../../types";
+import { ActivityLog } from "@/shared/components/activity-log";
+
 import { TicketThread } from "./ticket-thread";
 
 /**
@@ -246,6 +248,7 @@ export function TicketDetail({ ticket }: { ticket: SupportTicket }) {
       ) : null}
 
       <TicketThread ticket={ticket} />
+      <ActivityLog path={`/corporate/supporttickets/${ticket.id}`} />
     </div>
   );
 }

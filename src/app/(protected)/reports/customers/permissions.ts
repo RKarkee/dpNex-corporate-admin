@@ -7,4 +7,7 @@
  * permission gate rather than guessing a name the backend may never enforce.
  * Revisit once the corporate's actual customer/CRM grants are confirmed.
  */
-export const CUSTOMER_REPORT_PERMISSIONS: string[] = [];
+/** QA FE-113: the customer report needs `view_reports_summary`. */
+export const CUSTOMER_REPORT_PERMISSIONS: string[] = [
+  "view_reports_summary",
+];

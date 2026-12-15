@@ -1,5 +1,6 @@
 import { ApiError } from "@/shared/api/errors";
 import type { MutationResult } from "@/shared/api/http/create-client";
+import type { QueryParams } from "@/shared/api/http/types";
 import { privateApiClient } from "@/shared/api/private-client";
 import type { PageMeta } from "@/shared/api/types";
 
@@ -112,7 +113,7 @@ export interface ConsignmentListParams {
   page?: number;
   perPage?: number;
   /** All filter params (search, status[], via/integrator, HAWB range…), sent to the API. */
-  filters?: Record<string, any>;
+  filters?: QueryParams;
   signal?: AbortSignal;
 }
 

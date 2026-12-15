@@ -510,7 +510,7 @@ export function BoxFormDialog({
             Loading box…
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-4 space-y-5">
+          <form noValidate onSubmit={handleSubmit} className="mt-4 space-y-5">
             <div className="grid gap-5 sm:grid-cols-2">
               <FieldShell label="Box no.">
                 {({ id }) => (

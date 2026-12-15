@@ -12,6 +12,7 @@ import { AssignDialog } from "./assign-dialog";
 import { CancelDialog } from "./cancel-dialog";
 import { CreateEventDialog } from "./create-event-dialog";
 import { ReassignDialog } from "./reassign-dialog";
+import { useAllowedNextStatuses } from "../../../../_hooks/use-allowed-next-statuses";
 
 type OpenDialog = "status" | "event" | "assign" | "reassign" | "cancel" | null;
 
@@ -29,9 +30,10 @@ type OpenDialog = "status" | "event" | "assign" | "reassign" | "cancel" | null;
  */
 export function DetailActions({ request }: { request: ConsignmentRequestDetail }) {
   const [open, setOpen] = React.useState<OpenDialog>(null);
-  const { canUpdateStatus } = useConsignmentPermissions();
+  const { canUpdateStatus, canCancel: mayCancel } = useConsignmentPermissions();
 
-  const statuses = request.next_statuses ?? [];
+  const allowedStatuses = useAllowedNextStatuses();
+  const statuses = allowedStatuses(request.next_statuses);
 
   const showUpdateStatus =
     // Only an explicit `false` closes it — a response without the flag is not
@@ -42,10 +44,10 @@ export function DetailActions({ request }: { request: ConsignmentRequestDetail }
     typeof request.current_assignee_id === "number" ? request.current_assignee_id : null;
   // const isAssigned = currentAssigneeId !== null;
 
-  // Cancel is offered until the request is cancelled. No flag is published for
-  // it; an explicit `can_cancel: false`, should the API send one, also hides it.
-  // const canCancel =
-  //   request.can_cancel !== false && !/CANCEL/i.test(String(request.status ?? ""));
+  // Needs cancel_consignment(_request)[_any]; hidden once cancelled, or when
+  // the record says `can_cancel: false`.
+  const canCancel =
+    mayCancel && request.can_cancel !== false && !/CANCEL/i.test(String(request.status ?? ""));
 
   const close = (next: boolean) => {
     if (!next) setOpen(null);
@@ -78,12 +80,12 @@ export function DetailActions({ request }: { request: ConsignmentRequestDetail }
           </Button>
         )} */}
 
-        {/* {canCancel ? ( */}
+        {canCancel ? (
           <Button size="sm" variant="destructive" onClick={() => setOpen("cancel")}>
             <Ban className="size-4" aria-hidden />
             Cancel
           </Button>
-        {/* ) : null} */}
+        ) : null}
       </div>
 
       {showUpdateStatus ? (
@@ -106,14 +108,14 @@ export function DetailActions({ request }: { request: ConsignmentRequestDetail }
         open={open === "reassign"}
         onOpenChange={close}
       />
-      {/* {canCancel ? ( */}
+      {canCancel ? (
         <CancelDialog
           requestId={request.id}
           label={request.request_tracking_id || `#${request.id}`}
           open={open === "cancel"}
           onOpenChange={close}
         />
-      {/* ) : null} */}
+      ) : null}
     </>
   );
 }

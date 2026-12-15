@@ -1,9 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Eye, Package, RefreshCw , Pencil, Trash2} from "lucide-react";
+import { Eye, MoreHorizontal, Package, Pencil, RefreshCw, Trash2 } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/shared/components/ui/dropdown-menu";
 import { Card } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import {
@@ -202,8 +208,11 @@ export function ConsignmentsTable({
                       </Button>
                     ) : null}
 
+                    {/* Phones: Edit and Delete move into "More" so the pinned
+                        Actions column stays narrow; View and Update status stay
+                        one tap. From sm up every action is its own button. */}
                     {canUpdate ? (
-                      <Button variant="ghost" size="icon-sm" asChild>
+                      <Button variant="ghost" size="icon-sm" asChild className="hidden sm:inline-flex">
                         <Link
                           href={`/consignments/admin/${consignment.id}/edit`}
                           aria-label={`Edit ${trackingId(consignment)}`}
@@ -220,10 +229,45 @@ export function ConsignmentsTable({
                         onClick={() => onDelete(consignment)}
                         disabled={deletingId === consignment.id}
                         aria-label={`Delete ${trackingId(consignment)}`}
-                        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                        className="hidden text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:inline-flex"
                       >
                         <Trash2 className="size-4" />
                       </Button>
+                    ) : null}
+
+                    {canUpdate || canDelete ? (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="sm:hidden"
+                            aria-label={`More actions for ${trackingId(consignment)}`}
+                          >
+                            <MoreHorizontal className="size-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {canUpdate ? (
+                            <DropdownMenuItem asChild>
+                              <Link href={`/consignments/admin/${consignment.id}/edit`}>
+                                <Pencil className="size-4" aria-hidden />
+                                Edit
+                              </Link>
+                            </DropdownMenuItem>
+                          ) : null}
+                          {canDelete ? (
+                            <DropdownMenuItem
+                              onSelect={() => onDelete(consignment)}
+                              disabled={deletingId === consignment.id}
+                              className="text-destructive focus:text-destructive"
+                            >
+                              <Trash2 className="size-4" aria-hidden />
+                              Delete
+                            </DropdownMenuItem>
+                          ) : null}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     ) : null}
                   </div>
                 </TableCell>

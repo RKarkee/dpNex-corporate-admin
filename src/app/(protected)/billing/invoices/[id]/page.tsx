@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, Download, Loader2 } from "lucide-react";
+import { ArrowLeft, Banknote, Download, Loader2 } from "lucide-react";
 
 import { RequirePermission } from "@/shared/auth/require-permission";
 import { PageHeader } from "@/shared/components/page-header";
@@ -16,6 +16,8 @@ import {
   InvoiceDetailSkeleton,
 } from "./_components/invoice-detail";
 import { InvoiceNotFound } from "./_components/invoice-not-found";
+import { PaymentSubmissionsCard } from "./_components/payment-submissions-card";
+import { ReportPaymentDialog } from "./_components/report-payment-dialog";
 import { INVOICE_PERMISSIONS } from "../permissions";
 
 /** Guarded by `view_billing`; Download PDF additionally needs `print_billing`. */
@@ -30,7 +32,11 @@ export default function InvoiceDetailPage({
   const query = useInvoice(id);
   const invoice = query.data;
   const downloadPdf = useDownloadInvoicePdf();
-  const { canPrint } = useInvoicePermissions();
+  const { canPrint, canReportPayment } = useInvoicePermissions();
+  const [reporting, setReporting] = React.useState(false);
+  // QA FE-152: offered while the bill still owes something.
+  const canReportThis =
+    canReportPayment && invoice !== undefined && Number(invoice.amounts?.outstanding) > 0;
 
   if (query.isError && !invoice) return <InvoiceNotFound />;
 
@@ -47,6 +53,17 @@ export default function InvoiceDetailPage({
                 Back
               </Link>
             </Button>
+
+            {canReportThis ? (
+              <Button
+                variant="outline"
+                className="flex-1 sm:flex-none"
+                onClick={() => setReporting(true)}
+              >
+                <Banknote className="size-4" aria-hidden />
+                I have paid this
+              </Button>
+            ) : null}
 
             {canPrint ? (
               <Button
@@ -75,7 +92,18 @@ export default function InvoiceDetailPage({
       {query.isLoading || !invoice ? (
         <InvoiceDetailSkeleton />
       ) : (
-        <InvoiceDetail invoice={invoice} />
+        <div className="space-y-5">
+          <InvoiceDetail invoice={invoice} />
+          <PaymentSubmissionsCard invoiceId={invoice.id} canWithdraw={canReportPayment} />
+          <ReportPaymentDialog
+            open={reporting}
+            onOpenChange={setReporting}
+            invoiceId={invoice.id}
+            invoiceNo={invoice.invoice_no}
+            currency={invoice.currency}
+            outstanding={String(invoice.amounts?.outstanding ?? "0")}
+          />
+        </div>
       )}
     </RequirePermission>
   );

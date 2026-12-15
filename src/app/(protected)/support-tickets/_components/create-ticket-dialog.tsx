@@ -140,7 +140,7 @@ export function CreateTicketDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={onSubmit} className="space-y-5">
+        <form noValidate onSubmit={onSubmit} className="space-y-5">
           <Field label="Subject" required error={errors.subject?.message}>
             {({ id, describedBy }) => (
               <Input

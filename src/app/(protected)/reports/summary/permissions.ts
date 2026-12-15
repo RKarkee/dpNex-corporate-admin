@@ -8,8 +8,7 @@
  * alongside the Consignment report, it reuses that report's view grants
  * rather than leaving every report in the section gated differently.
  */
+/** QA FE-113: the summary report needs `view_reports_summary`. */
 export const SUMMARY_REPORT_PERMISSIONS: string[] = [
-  "view_any_consignment",
-  "approve_consignment",
-  "view_consignment",
+  "view_reports_summary",
 ];

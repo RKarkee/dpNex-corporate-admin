@@ -41,7 +41,7 @@ export function useCreateConsignment() {
       createConsignment(buildCreatePayload(rate, packageType, values)),
 
     onSuccess: async (result) => {
-      toast.success(result.message?.trim() || "Consignment created");
+      toast.success(result.message?.trim() || "Shipment created");
       await queryClient.invalidateQueries({
         queryKey: consignmentAdminKeys.all,
       });
@@ -71,7 +71,7 @@ export function useUpdateConsignment() {
       updateConsignment(id, buildUpdatePayload(values, detail)),
 
     onSuccess: async (result, { id }) => {
-      toast.success(result.message?.trim() || "Consignment updated");
+      toast.success(result.message?.trim() || "Shipment updated");
       await queryClient.invalidateQueries({
         queryKey: consignmentAdminKeys.all,
       });
@@ -99,7 +99,7 @@ export function useDeleteConsignment() {
     mutationFn: (id: number) => deleteConsignment(id),
 
     onSuccess: async (result) => {
-      toast.success(result.message?.trim() || "Consignment deleted");
+      toast.success(result.message?.trim() || "Shipment deleted");
       await queryClient.invalidateQueries({
         queryKey: consignmentAdminKeys.all,
       });
@@ -108,7 +108,7 @@ export function useDeleteConsignment() {
     onError: (error) => {
       if (isApiError(error)) {
         toast.error({
-          title: "Could not delete consignment",
+          title: "Could not delete shipment",
           message: error.message,
         });
         return;

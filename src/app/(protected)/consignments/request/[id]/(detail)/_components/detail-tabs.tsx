@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/shared/lib/utils";
 
 import { DETAIL_TABS, tabHref } from "../tabs";
+import { useConsignmentPermissions } from "../../../_hooks/use-consignment-permissions";
 
 /**
  * The tab bar on the detail page.
@@ -20,6 +21,11 @@ import { DETAIL_TABS, tabHref } from "../tabs";
  * tab's and would otherwise always look selected.
  */
 export function DetailTabs({ id }: { id: number }) {
+  const { canViewCharges } = useConsignmentPermissions();
+  // Tabs the user has no permission for are left out (view_consignment_charges).
+  const visibleTabs = DETAIL_TABS.filter(
+    (tab) => (tab.segment !== "charges" || canViewCharges),
+  );
   const pathname = usePathname();
 
   return (
@@ -30,7 +36,7 @@ export function DetailTabs({ id }: { id: number }) {
       aria-label="Consignment request sections"
       className="mb-6 flex gap-1 overflow-x-auto border-b border-border"
     >
-      {DETAIL_TABS.map((tab) => {
+      {visibleTabs.map((tab) => {
         const href = tabHref(id, tab.segment);
         const active = tab.segment
           ? pathname.startsWith(href)

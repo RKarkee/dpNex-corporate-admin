@@ -114,9 +114,14 @@ export type DashboardTimeseriesPoint = Record<string, unknown>;
 export interface DashboardReport {
   filters: DashboardFilters;
   consignments: DashboardConsignments;
-  billing: DashboardBilling;
+  /**
+   * Absent without `view_reports_financial` (QA API contract): null then, and
+   * the card is not drawn — never shown as 0.00.
+   */
+  billing: DashboardBilling | null;
   requests: DashboardRequests;
-  collections: DashboardCollections;
+  /** Absent without `view_reports_financial`, like `billing`. */
+  collections: DashboardCollections | null;
   statuses: DashboardStatusCount[];
   tiles: DashboardTile[];
   timeseries: DashboardTimeseriesPoint[];

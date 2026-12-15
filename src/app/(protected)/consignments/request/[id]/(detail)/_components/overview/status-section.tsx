@@ -8,6 +8,7 @@ import {
 } from "../../../../_components/status-badges";
 import type { ConsignmentRequestDetail } from "../../../../types";
 import { Field, Section } from "../detail-primitives";
+import { formatDate } from "@/shared/lib/dates";
 
 /**
  * Where this request stands. Status and urgency are badges rather than plain
@@ -35,7 +36,7 @@ export function StatusSection({ request }: { request: ConsignmentRequestDetail }
         />
       </div>
 
-      <Field label="Ship date" value={request.ship_date} />
+      <Field label="Ship date" value={formatDate(request.ship_date)} />
       <Field label="Reference" value={request.shipper_reference_code} />
     </Section>
   );

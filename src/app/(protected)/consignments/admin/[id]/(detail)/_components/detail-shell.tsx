@@ -49,11 +49,11 @@ export function DetailShell({
   if (!valid) {
     return (
       <>
-        <PageHeader title="Consignment" />
+        <PageHeader title="Shipment" />
         <EmptyState
           icon={FileQuestion}
-          title="Consignment not found"
-          description="That link does not point at a consignment."
+          title="Shipment not found"
+          description="That link does not point at a shipment."
           action={
             <Button asChild>
               <Link href="/consignments/admin">Back to consignments</Link>
@@ -69,7 +69,7 @@ export function DetailShell({
   if (isError || !data) {
     return (
       <>
-        <PageHeader title="Consignment" />
+        <PageHeader title="Shipment" />
         <ConsignmentLoadError error={error} onRetry={() => void refetch()} />
       </>
     );
@@ -86,7 +86,7 @@ export function DetailShell({
     <>
       <PageHeader
         title={title}
-        description="Everything recorded against this consignment."
+        description="Everything recorded against this shipment."
         actions={
           <>
             <Button variant="outline" asChild>

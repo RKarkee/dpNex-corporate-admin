@@ -160,7 +160,7 @@ function ChargeForm({
   const busy = save.isPending;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       <FieldShell label="Name" required error={errors.name?.message}>
         {({ id }) => (
           <Input

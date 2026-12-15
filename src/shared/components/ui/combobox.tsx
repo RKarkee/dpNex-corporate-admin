@@ -47,6 +47,12 @@ export interface ComboboxProps {
    */
   allowCustomValue?: boolean;
   "aria-invalid"?: boolean;
+  /** Ties the trigger to a field label (`<label htmlFor={id}>`) and lets focus-first-error reach it. */
+  id?: string;
+  /** Accessible name when there is no visible label; defaults to the placeholder (QA FE-132). */
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
 }
 
 export function Combobox({
@@ -60,6 +66,10 @@ export function Combobox({
   className,
   allowCustomValue = true,
   "aria-invalid": ariaInvalid,
+  id,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
 }: ComboboxProps) {
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
@@ -102,6 +112,14 @@ export function Combobox({
           type="button"
           variant="outline"
           role="combobox"
+          id={id}
+          aria-label={
+            ariaLabelledBy
+              ? undefined
+              : [ariaLabel ?? placeholder, displayLabel].filter(Boolean).join(": ")
+          }
+          aria-labelledby={ariaLabelledBy}
+          aria-describedby={ariaDescribedBy}
           aria-expanded={open}
           aria-invalid={ariaInvalid}
           disabled={disabled}

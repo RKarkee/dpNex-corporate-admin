@@ -7,6 +7,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 
 import type { RateOption } from "../types";
+import { formatDate } from "@/shared/lib/dates";
 
 /**
  * The two ways a quote is shown: as one of several options to pick from, and
@@ -92,7 +93,7 @@ export function RateOptionCard({ rate, onSelect }: RateOptionCardProps) {
           value={`${rate.transit_days} day${rate.transit_days === 1 ? "" : "s"}`}
           icon={Clock}
         />
-        <Row label="Estimated arrival" value={rate.eta_date} icon={CalendarClock} />
+        <Row label="Estimated arrival" value={rate.eta_date ? formatDate(rate.eta_date) : rate.eta_date} icon={CalendarClock} />
         <Row label="Via" value={rate.via_code} icon={Route} />
       </div>
 
@@ -142,7 +143,7 @@ export function RateSummaryCard({
           value={`${rate.transit_days} day${rate.transit_days === 1 ? "" : "s"}`}
           icon={Clock}
         />
-        <Row label="Estimated arrival" value={rate.eta_date} icon={CalendarClock} />
+        <Row label="Estimated arrival" value={rate.eta_date ? formatDate(rate.eta_date) : rate.eta_date} icon={CalendarClock} />
         <Row label="Via" value={rate.via_code} icon={Route} />
         <Row label="Agent" value={rate.agent_code} />
         <Row label="Package type" value={packageTypeLabel || packageType} />

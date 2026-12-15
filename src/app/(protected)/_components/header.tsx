@@ -24,7 +24,7 @@ export function Header() {
   const setMobileOpen = useSidebarStore((s) => s.setMobileOpen);
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-border bg-card/85 px-4 backdrop-blur-md sm:gap-3 sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 min-w-0 items-center gap-1.5 overflow-x-clip border-b border-border bg-card/85 px-3 backdrop-blur-md sm:gap-3 sm:px-6">
       {/* Mobile: opens the drawer. Hidden on desktop, where the rail is fixed. */}
       <Button
         variant="ghost"
@@ -41,7 +41,7 @@ export function Header() {
       <Link
         href={routes.dashboard}
         aria-label={`${siteConfig.name} home`}
-        className="flex shrink-0 items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+        className="flex min-w-0 shrink items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
       >
         <Image
           src={LOGO.src}
@@ -53,7 +53,8 @@ export function Header() {
           priority
           // Height-locked, width auto: the intrinsic ratio is preserved without
           // hardcoding a width that the real logo may not share.
-          className="h-9 w-auto"
+          // Smaller on phones so the header fits 375px (QA FE-124).
+          className="h-7 w-auto sm:h-9"
         />
       </Link>
 
@@ -62,7 +63,7 @@ export function Header() {
         bell is what HAPPENED. They sit together because they are read together,
         and they stay separate because one badge cannot mean both.
       */}
-      <div className="ml-auto flex items-center gap-1 sm:gap-2">
+      <div className="ml-auto flex min-w-0 shrink-0 items-center gap-0.5 sm:gap-2">
         <CreditHeaderWidget />
         <AttentionMenu />
         <NotificationBell />

@@ -18,6 +18,7 @@ import {
 import { formatFileSize } from "../../../../_lib/download-file";
 import type { ConsignmentRequestDetail, LabelOption } from "../../../../types";
 import { LabelOptionRow } from "./label-option-row";
+import { useConsignmentPermissions } from "../../../../_hooks/use-consignment-permissions";
 
 /** Stable key for an option — its type plus the carrier's label id, if any. */
 const optionKey = (option: LabelOption) => `${option.type}-${option.label_api_id ?? "own"}`;
@@ -36,6 +37,8 @@ const optionKey = (option: LabelOption) => `${option.type}-${option.label_api_id
 export function LabelOptionsSection({ request }: { request: ConsignmentRequestDetail }) {
   const trackingId = request.request_tracking_id;
 
+  // generate_local_label to produce, print_label to download.
+  const { canGenerateLabel, canPrintLabel } = useConsignmentPermissions();
   const options = useLabelOptions(request.id);
   const { currentVersion, current, isGenerated } = useLabelState(request);
   const produce = useProduceLabel(request.id, trackingId);
@@ -73,7 +76,7 @@ export function LabelOptionsSection({ request }: { request: ConsignmentRequestDe
           </p>
         </div>
 
-        {isGenerated ? (
+        {isGenerated && canPrintLabel ? (
           <Button
             size="sm"
             variant="outline"
@@ -90,7 +93,7 @@ export function LabelOptionsSection({ request }: { request: ConsignmentRequestDe
         ) : null}
       </div>
 
-      {options.isPending && labelOptions.length === 0 ? (
+      {!canGenerateLabel ? null : options.isPending && labelOptions.length === 0 ? (
         <Skeleton className="h-14 w-full" />
       ) : options.isError && labelOptions.length === 0 ? (
         <div className="flex flex-wrap items-center gap-3 text-sm">

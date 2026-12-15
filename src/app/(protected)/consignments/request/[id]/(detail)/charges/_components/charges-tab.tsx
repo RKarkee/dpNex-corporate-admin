@@ -67,7 +67,7 @@ export function ChargesTab({ id }: { id: number }) {
   const [pendingDelete, setPendingDelete] = React.useState<ConsignmentCharge | null>(null);
 
   const request = useConsignmentRequest(id);
-  const { canAddCharges, canUpdateCharges } = useConsignmentPermissions();
+  const { canAddCharges, canUpdateCharges, canViewCharges } = useConsignmentPermissions();
   const query = useConsignmentCharges(requestId, page, applied);
   const deleteCharge = useDeleteConsignmentCharge(requestId);
   const { quantityCodeOptions } = useMetaOptions();
@@ -92,6 +92,14 @@ export function ChargesTab({ id }: { id: number }) {
     setDraft(DEFAULT_CHARGE_FILTERS);
     setApplied(DEFAULT_CHARGE_FILTERS);
     setPage(1);
+  }
+
+  if (!canViewCharges) {
+    return (
+      <Card className="px-6 py-12 text-center text-sm text-muted-foreground">
+        You do not have permission to see this shipment&apos;s charges.
+      </Card>
+    );
   }
 
   if (query.isLoading) return <ChargesTabSkeleton />;
@@ -144,7 +152,7 @@ export function ChargesTab({ id }: { id: number }) {
       ) : (
         <Card className="overflow-hidden">
           {/* Filter bar — only the list endpoint's own query params. */}
-          <form
+          <form noValidate
             onSubmit={apply}
             className="grid gap-3 border-b border-border p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,11rem))_auto] lg:items-end"
           >

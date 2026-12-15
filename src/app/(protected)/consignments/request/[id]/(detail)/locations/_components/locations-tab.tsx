@@ -1,13 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Eye, MapPin, Pencil, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { Eye, MapPin, TriangleAlert } from "lucide-react";
 
 import { isApiError } from "@/shared/api/errors";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
-import { ConfirmDialog } from "@/shared/components/ui/confirm-dialog";
 import { EmptyState } from "@/shared/components/empty-state";
 import { Pagination } from "@/shared/components/ui/pagination";
 import { Skeleton } from "@/shared/components/ui/skeleton";
@@ -22,18 +21,13 @@ import {
 import { cn } from "@/shared/lib/utils";
 
 import { useConsignmentRequest } from "../../../../_hooks/use-consignment-request";
-import { useConsignmentPermissions } from "../../../../_hooks/use-consignment-permissions";
-import {
-  useConsignmentLocations,
-  useDeleteConsignmentLocation,
-} from "../_hooks/use-consignment-locations";
+import { useConsignmentLocations } from "../_hooks/use-consignment-locations";
 import {
   locationPlace,
   shortDateTime,
   statusLabel,
   type ConsignmentLocation,
 } from "../types";
-import { LocationFormDialog } from "./location-form-dialog";
 import { LocationViewDialog } from "./location-view-dialog";
 
 /**
@@ -43,9 +37,10 @@ import { LocationViewDialog } from "./location-view-dialog";
  * row of short, comparable values (place, status, arrived, moved), and reading
  * them down a column is how a user checks a shipment's progress.
  *
- * The status select in the form is driven by the parent request's
- * `next_statuses`, read from the record the shell has already loaded, so the
- * options can never drift from the workflow the backend enforces.
+ * Read-only for corporate users (QA FE-105): the API refuses every location
+ * write from a corporate account, so add, edit and delete are not offered.
+ * Locations are recorded by DPNEX staff; approving a request is done with
+ * Update status, which sends no location.
  */
 
 const PER_PAGE = 10;
@@ -55,15 +50,9 @@ export function LocationsTab({ id }: { id: number }) {
 
   const [page, setPage] = React.useState(1);
   const [viewing, setViewing] = React.useState<ConsignmentLocation | null>(null);
-  const [editing, setEditing] = React.useState<ConsignmentLocation | null>(null);
-  const [creating, setCreating] = React.useState(false);
-  const [pendingDelete, setPendingDelete] =
-    React.useState<ConsignmentLocation | null>(null);
 
   const request = useConsignmentRequest(id);
-  const { canUpdate } = useConsignmentPermissions();
   const query = useConsignmentLocations(requestId, page, PER_PAGE);
-  const deleteLocation = useDeleteConsignmentLocation(requestId);
 
   const rows = React.useMemo(() => query.data?.items ?? [], [query.data]);
   const statuses = React.useMemo(
@@ -109,12 +98,6 @@ export function LocationsTab({ id }: { id: number }) {
             Where this shipment has been, and the status each scan moved it to
           </p>
         </div>
-        {canUpdate ? (
-          <Button onClick={() => setCreating(true)} className="w-full sm:w-auto">
-            <Plus className="size-4" aria-hidden />
-            Add Location
-          </Button>
-        ) : null}
       </div>
 
       {rows.length === 0 ? (
@@ -122,14 +105,6 @@ export function LocationsTab({ id }: { id: number }) {
           icon={MapPin}
           title="No locations recorded"
           description="Pickup, transit and delivery scans for this request will appear here."
-          action={
-            canUpdate ? (
-              <Button onClick={() => setCreating(true)}>
-                <Plus className="size-4" aria-hidden />
-                Add Location
-              </Button>
-            ) : undefined
-          }
         />
       ) : (
         <Card className="overflow-hidden">
@@ -222,30 +197,6 @@ export function LocationsTab({ id }: { id: number }) {
                           <Eye className="size-3.5" aria-hidden />
                           <span className="sr-only">View this location</span>
                         </Button>
-                        {canUpdate ? (
-                          <>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => setEditing(row)}
-                              className="size-7 text-muted-foreground hover:text-primary"
-                            >
-                              <Pencil className="size-3.5" aria-hidden />
-                              <span className="sr-only">Edit this location</span>
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => setPendingDelete(row)}
-                              className="size-7 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                            >
-                              <Trash2 className="size-3.5" aria-hidden />
-                              <span className="sr-only">
-                                Delete this location
-                              </span>
-                            </Button>
-                          </>
-                        ) : null}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -269,47 +220,6 @@ export function LocationsTab({ id }: { id: number }) {
         statuses={statuses}
         open={Boolean(viewing)}
         onOpenChange={(open) => !open && setViewing(null)}
-      />
-
-      {/* Create and edit are the same dialog; `location` being null is what
-          puts it in create mode. Two mounts rather than one so opening the
-          editor never inherits a half-filled create form. */}
-      <LocationFormDialog
-        requestId={requestId}
-        location={null}
-        statuses={statuses}
-        open={creating}
-        onOpenChange={setCreating}
-      />
-
-      <LocationFormDialog
-        requestId={requestId}
-        location={editing}
-        statuses={statuses}
-        open={Boolean(editing)}
-        onOpenChange={(open) => !open && setEditing(null)}
-      />
-
-      <ConfirmDialog
-        open={Boolean(pendingDelete)}
-        onOpenChange={(open) => !open && setPendingDelete(null)}
-        title="Delete this location?"
-        description={
-          pendingDelete
-            ? `${pendingDelete.location || "This scan"} · ${locationPlace(pendingDelete)}. This cannot be undone.`
-            : undefined
-        }
-        confirmLabel="Delete"
-        tone="destructive"
-        onConfirm={async () => {
-          if (!pendingDelete) return;
-          await deleteLocation.mutateAsync(pendingDelete.id);
-          setPendingDelete(null);
-
-          // Deleting the only row on the last page would otherwise strand the
-          // user on a page that no longer exists.
-          if (rows.length === 1 && page > 1) setPage((current) => current - 1);
-        }}
       />
     </div>
   );

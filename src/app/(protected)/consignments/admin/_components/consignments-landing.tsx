@@ -34,8 +34,8 @@ export function ConsignmentsLanding() {
   return (
     <Tabs value={tab} onValueChange={handleTabChange}>
       <TabsList>
-        <TabsTrigger value="all">Consignments</TabsTrigger>
-        <TabsTrigger value={DELETED}>Deleted Consignments</TabsTrigger>
+        <TabsTrigger value="all">Shipments</TabsTrigger>
+        <TabsTrigger value={DELETED}>Deleted Shipments</TabsTrigger>
       </TabsList>
 
       <TabsContent value="all">

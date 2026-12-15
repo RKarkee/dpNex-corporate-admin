@@ -87,10 +87,11 @@ const ZERO_SETTLEMENT: SummaryReportSettlement = {
 function normalizeReport(raw: Record<string, unknown>): SummaryReport {
   const filters = isRecord(raw.filters) ? { ...ZERO_FILTERS, ...raw.filters } : ZERO_FILTERS;
   const consignments = isRecord(raw.consignments) ? { ...ZERO_CONSIGNMENTS, ...raw.consignments } : ZERO_CONSIGNMENTS;
-  const billing = isRecord(raw.billing) ? { ...ZERO_BILLING, ...raw.billing } : ZERO_BILLING;
+  // Money blocks stay null when the API leaves them out (no financial rights).
+  const billing = isRecord(raw.billing) ? { ...ZERO_BILLING, ...raw.billing } : null;
   const settlement = isRecord(raw.settlement)
     ? ({ ...ZERO_SETTLEMENT, ...raw.settlement } as SummaryReportSettlement)
-    : ZERO_SETTLEMENT;
+    : null;
 
   return {
     ...raw,

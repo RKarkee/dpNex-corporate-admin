@@ -7,9 +7,11 @@ import type { PageMeta } from "@/shared/api/types";
 import { EmptyState } from "@/shared/components/empty-state";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
+import { NativeSelect } from "@/shared/components/ui/native-select";
 import { Pagination } from "@/shared/components/ui/pagination";
 
 import { useInvoices } from "../_hooks/use-invoices";
+import type { InvoiceTypeFilter } from "../services/billing-invoices.service";
 import type { Invoice } from "../types";
 import { InvoicesErrorState } from "./invoices-error-state";
 import { InvoicesTable, InvoicesTableSkeleton } from "./invoices-table";
@@ -56,8 +58,11 @@ function filteredMeta(count: number): PageMeta {
 export function InvoicesView() {
   const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
+  const [invoiceType, setInvoiceType] = React.useState<InvoiceTypeFilter>("");
 
-  const { data, isPending, isError, error, isFetching, refetch } = useInvoices(page);
+  // Type is filtered by the API. Search stays on this page only: the list
+  // API documents no search parameter.
+  const { data, isPending, isError, error, isFetching, refetch } = useInvoices(page, invoiceType);
 
   const term = search.trim().toLowerCase();
 
@@ -76,7 +81,7 @@ export function InvoicesView() {
 
   // Only when the list itself is empty. A search that matches nothing is not
   // the same situation — that case gets a "no match" row inside the table.
-  if (data.items.length === 0 && !term) {
+  if (data.items.length === 0 && !term && !invoiceType) {
     return (
       <EmptyState
         icon={Receipt}
@@ -89,18 +94,32 @@ export function InvoicesView() {
   return (
     <Card>
       <CardContent className="p-0">
-        <div className="border-b border-border p-4">
+        <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center">
           <div className="relative w-full sm:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search invoices…"
-              aria-label="Search invoices"
+              placeholder="Search this page…"
+              aria-label="Search invoices on this page"
               className="h-10 pl-9"
             />
           </div>
+          <NativeSelect
+            aria-label="Filter by bill type"
+            className="h-10 w-full sm:w-48"
+            value={invoiceType}
+            onChange={(event) => {
+              setInvoiceType(event.target.value as InvoiceTypeFilter);
+              setPage(1);
+            }}
+            options={[
+              { value: "", label: "All types" },
+              { value: "BILL", label: "Bills" },
+              { value: "OPENING_BALANCE", label: "Opening balance" },
+            ]}
+          />
         </div>
 
         {/* Dimmed rather than swapped for a skeleton: on a page change the old

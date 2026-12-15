@@ -15,9 +15,13 @@ import type { Invoice, InvoiceAmounts } from "../types";
  * on the detail — the same quirk `/corporate/roles/{id}` has.
  */
 
+export type InvoiceTypeFilter = "" | "BILL" | "OPENING_BALANCE";
+
 export interface InvoiceListParams {
   page?: number;
   perPage?: number;
+  /** API `invoice_type` (added after 6 Oct): `BILL` or `OPENING_BALANCE`. */
+  invoiceType?: InvoiceTypeFilter;
   signal?: AbortSignal;
 }
 
@@ -109,6 +113,7 @@ function readInvoiceDetail(raw: unknown): Record<string, unknown> | null {
 export async function listInvoices({
   page = 1,
   perPage = 15,
+  invoiceType,
   signal,
 }: InvoiceListParams = {}): Promise<InvoiceListResult> {
   const response = await privateApiClient.request<unknown>(
@@ -116,7 +121,7 @@ export async function listInvoices({
     "/corporate/billing/invoices",
     undefined,
     {
-      params: { page, per_page: perPage },
+      params: { page, per_page: perPage, invoice_type: invoiceType || undefined },
       // The list renders its own error card; the client's toast would double up.
       silent: true,
       signal,

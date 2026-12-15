@@ -23,6 +23,7 @@ import { useDeleteConsignmentRequest } from "../_hooks/use-save-consignment-requ
 import type { ConsignmentRequestListItem } from "../types";
 import { RequestsTable, RequestsTableSkeleton } from "./requests-table";
 import { UpdateStatusDialog } from "./update-status-dialog";
+import { useAllowedNextStatuses } from "../_hooks/use-allowed-next-statuses";
 
 /**
  * The consignment request list: URL-backed filters (prefix `rf_`, so a refresh
@@ -48,7 +49,15 @@ export function RequestsView() {
     useConsignmentRequests(page, apiFilters, perPage);
   const deleteRequest = useDeleteConsignmentRequest();
 
-  const items = data?.items ?? [];
+  const allowedStatuses = useAllowedNextStatuses();
+  const items = React.useMemo(
+    () =>
+      (data?.items ?? []).map((item) => ({
+        ...item,
+        next_statuses: allowedStatuses(item.next_statuses),
+      })),
+    [data?.items, allowedStatuses],
+  );
 
   const handleConfirmDelete = React.useCallback(async () => {
     if (!pendingDelete) return;

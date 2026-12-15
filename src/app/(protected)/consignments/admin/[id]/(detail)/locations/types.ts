@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/shared/lib/dates";
 /**
  * Domain types for the tracking locations on one accepted consignment.
  *
@@ -98,9 +99,8 @@ export function locationPlace(row: ConsignmentLocation): string {
  * force a table column to wrap.
  */
 export function shortDateTime(value?: string | null): string {
-  const text = value?.trim();
-  if (!text) return "—";
-  return text.slice(0, 16);
+  // QA FE-148: "23 Nov 2026, 15:40", never the raw ISO string.
+  return formatDateTime(value);
 }
 
 

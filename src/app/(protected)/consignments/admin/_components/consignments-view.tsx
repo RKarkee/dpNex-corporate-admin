@@ -108,8 +108,8 @@ export function ConsignmentsView() {
         {filterBar}
         <EmptyState
           icon={Shield}
-          title="No consignments yet"
-          description="Check rates for a destination and your first consignment will appear here."
+          title="No shipments yet"
+          description="Check rates for a destination and your first shipment will appear here."
         />
       </>
     );
@@ -147,7 +147,7 @@ export function ConsignmentsView() {
       <ConfirmDialog
         open={pendingDelete !== null}
         onOpenChange={(open) => !open && setPendingDelete(null)}
-        title="Delete this consignment?"
+        title="Delete this shipment?"
         description={
           pendingDelete ? (
             <>

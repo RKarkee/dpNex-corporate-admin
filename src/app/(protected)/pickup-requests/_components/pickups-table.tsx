@@ -17,7 +17,7 @@ import {
 } from "@/shared/components/ui/table";
 import { formatDate } from "@/shared/lib/dates";
 
-import { formatTime, vehicleLabel, type PickupRequest } from "../types";
+import { driverOf, formatTime, vehicleLabel, type PickupRequest } from "../types";
 import { PickupStatusBadge } from "./pickup-badges";
 
 /**
@@ -65,7 +65,7 @@ export function PickupsTable({ pickups }: PickupsTableProps) {
           <TableRow className="bg-card hover:bg-transparent">
             <TableHead sticky="left">Pickup</TableHead>
             <TableHead>Scheduled</TableHead>
-            <TableHead className="hidden md:table-cell">Vehicle</TableHead>
+            <TableHead className="hidden md:table-cell">Vehicle / driver</TableHead>
             <TableHead className="hidden lg:table-cell">Requests</TableHead>
             <TableHead className="hidden sm:table-cell">Load</TableHead>
             <TableHead className="hidden sm:table-cell">Status</TableHead>
@@ -112,6 +112,10 @@ export function PickupsTable({ pickups }: PickupsTableProps) {
 
                 <TableCell className="hidden text-muted-foreground md:table-cell">
                   {vehicleLabel(pickup.vehicle_type)}
+                  {/* The driver, once assigned: who to expect at the door. */}
+                  <span className="block text-xs">
+                    {driverOf(pickup)?.name ?? "No driver yet"}
+                  </span>
                 </TableCell>
 
                 <TableCell className="hidden text-muted-foreground lg:table-cell">

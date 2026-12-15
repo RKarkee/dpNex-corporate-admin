@@ -34,7 +34,8 @@ export function DeletedRequestsTable({
   restoringId,
 }: {
   requests: ConsignmentRequestListItem[];
-  onRestore: (request: ConsignmentRequestListItem) => void;
+  /** Left out when the user may not restore: the button is not shown. */
+  onRestore?: (request: ConsignmentRequestListItem) => void;
   /** The row whose restore is in flight, if any. */
   restoringId?: number | null;
 }) {
@@ -102,6 +103,7 @@ export function DeletedRequestsTable({
                 </TableCell>
 
                 <TableCell sticky="right" className="text-right">
+                  {onRestore ? (
                   <Button
                     variant="ghost"
                     size="icon-sm"
@@ -112,6 +114,7 @@ export function DeletedRequestsTable({
                   >
                     <RotateCcw className="size-4" />
                   </Button>
+                  ) : null}
                 </TableCell>
               </TableRow>
             );

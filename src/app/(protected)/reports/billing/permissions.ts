@@ -8,4 +8,10 @@
  * enforce. Revisit once the corporate's actual billing-report grants are
  * confirmed.
  */
-export const BILLING_REPORT_PERMISSIONS: string[] = [];
+/** QA FE-113: money reports need `view_reports_financial`. */
+export const BILLING_REPORT_PERMISSIONS: string[] = [
+  "view_reports_financial",
+];
+
+/** "Download reports as files" (role payload, 15 Dec). Gates the Download button. */
+export const EXPORT_REPORT_PERMISSION = "export_reports";

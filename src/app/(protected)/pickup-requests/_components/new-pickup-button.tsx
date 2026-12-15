@@ -3,7 +3,11 @@
 import * as React from "react";
 import { Plus } from "lucide-react";
 
+import { can } from "@/shared/auth/permissions";
+import { useOptionalSession } from "@/shared/auth/session-context";
 import { Button } from "@/shared/components/ui/button";
+
+import { PICKUP_CREATE_PERMISSION } from "../permissions";
 
 import { CreatePickupDialog } from "./create-pickup-dialog";
 
@@ -15,6 +19,9 @@ import { CreatePickupDialog } from "./create-pickup-dialog";
  */
 export function NewPickupButton() {
   const [open, setOpen] = React.useState(false);
+  const allowed = can(useOptionalSession(), PICKUP_CREATE_PERMISSION);
+
+  if (!allowed) return null;
 
   return (
     <>

@@ -1,23 +1,6 @@
 import type { SupportTicketReply } from "../types";
 
-/**
- * Reading the conversation on a ticket.
- *
- * `is_internal` splits one list into two audiences: a staff-only note and a
- * message the customer sees. They arrive in the same array and must never look
- * the same on screen — see `ticket-thread.tsx`.
- *
- * The server decides which a message actually is: the flag is honoured only for
- * internal callers, so a customer cannot post a staff-only note and staff
- * cannot leak one by mistake. That is also why the thread renders what came
- * back rather than what was requested — after a refetch, a note shows the
- * audience the server gave it.
- */
-
-/** Staff-only, whatever shape the flag arrives in. */
-export function isInternalReply(reply: SupportTicketReply): boolean {
-  return reply.is_internal === true;
-}
+/** Reading the conversation on a ticket. */
 
 /**
  * The thread, in the order the API sent it.
@@ -34,11 +17,6 @@ export function threadReplies(
   replies?: SupportTicketReply[] | null,
 ): SupportTicketReply[] {
   return Array.isArray(replies) ? replies : [];
-}
-
-/** How many of them the customer can actually see. */
-export function customerVisibleCount(replies: SupportTicketReply[]): number {
-  return replies.filter((reply) => !isInternalReply(reply)).length;
 }
 
 /** What was written. */

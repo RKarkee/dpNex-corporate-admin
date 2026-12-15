@@ -14,10 +14,9 @@ import { BoxesManager } from "./boxes-manager";
  * request's own fields and was easy to miss on a long record.
  *
  * Permissions are resolved here rather than inside the manager, so the same
- * table can be rendered read-only elsewhere by passing different flags. One
- * `canUpdate` gates every write: the API has no finer grain than "may edit this
- * request", and pretending otherwise would imply a distinction the backend does
- * not make.
+ * table can be rendered read-only elsewhere by passing different flags. Each
+ * write has its own permission: add_boxes, update_boxes, delete_boxes,
+ * add_items, update_items, delete_items (confirmed from the role payload).
  */
 /** Detail receiver fields are loosely typed; normalise to string | null. */
 function toText(value: unknown): string | null {
@@ -25,7 +24,14 @@ function toText(value: unknown): string | null {
 }
 
 export function BoxesTab({ id }: { id: number }) {
-  const { canUpdate } = useConsignmentPermissions();
+  const {
+    canAddBoxes,
+    canUpdateBoxes,
+    canDeleteBoxes,
+    canAddItems,
+    canUpdateItems,
+    canDeleteItems,
+  } = useConsignmentPermissions();
   // The same cached record the detail page already loaded — the box weight
   // check needs its routing and receiver address.
   const request = useConsignmentRequest(id).data?.request;
@@ -51,12 +57,12 @@ export function BoxesTab({ id }: { id: number }) {
           : undefined
       }
       permissions={{
-        canAddBoxes: canUpdate,
-        canUpdateBoxes: canUpdate,
-        canDeleteBoxes: canUpdate,
-        canAddItems: canUpdate,
-        canUpdateItems: canUpdate,
-        canDeleteItems: canUpdate,
+        canAddBoxes,
+        canUpdateBoxes,
+        canDeleteBoxes,
+        canAddItems,
+        canUpdateItems,
+        canDeleteItems,
       }}
     />
   );

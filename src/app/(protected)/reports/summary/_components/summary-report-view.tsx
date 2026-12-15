@@ -58,11 +58,13 @@ export function SummaryReportView() {
         <div className="space-y-5">
           <div className="grid gap-5 lg:grid-cols-2">
             <SummaryConsignmentsCard data={query.data.consignments} />
-            <SummaryBillingCard data={query.data.billing} />
+            {query.data.billing ? <SummaryBillingCard data={query.data.billing} /> : null}
           </div>
 
           <div className="grid gap-5 lg:grid-cols-2">
-            <SummaryReportSettlementCard settlement={query.data.settlement} />
+            {query.data.settlement ? (
+              <SummaryReportSettlementCard settlement={query.data.settlement} />
+            ) : null}
             <SummaryReportStatuses statuses={query.data.status} />
           </div>
 

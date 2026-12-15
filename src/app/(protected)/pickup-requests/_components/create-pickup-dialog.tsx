@@ -157,7 +157,7 @@ export function CreatePickupDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={onSubmit} className="space-y-5">
+        <form noValidate onSubmit={onSubmit} className="space-y-5">
           <Field
             label="Consignment requests"
             required

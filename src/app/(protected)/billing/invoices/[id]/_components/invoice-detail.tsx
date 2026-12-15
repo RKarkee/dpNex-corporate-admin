@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/shared/components/ui/table";
 import { cn } from "@/shared/lib/utils";
+import { billTypeLabel, chargeName, lineSourceText } from "@/shared/billing/invoice-lines";
 
 import {
   formatEnumLabel,
@@ -57,6 +58,11 @@ export function InvoiceDetail({ invoice }: { invoice: Invoice }) {
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">Invoice</p>
             <h2 className="text-xl font-bold text-foreground">{invoice.invoice_no}</h2>
+            {billTypeLabel(invoice) ? (
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                {billTypeLabel(invoice)}
+              </p>
+            ) : null}
             <InvoiceStatusBadge status={invoice.status} label={invoice.status_label} />
 
             {invoice.consignment ? (
@@ -95,7 +101,7 @@ export function InvoiceDetail({ invoice }: { invoice: Invoice }) {
             <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {infoLines.map((line) => (
                 <div key={line.id}>
-                  <dt className="text-sm text-muted-foreground">{line.particular}</dt>
+                  <dt className="text-sm text-muted-foreground">{chargeName(line.particular)}</dt>
                   <dd className="font-medium text-foreground">
                     {line.display_value?.trim() || "—"}
                     {line.quantity_code ? ` ${line.quantity_code}` : ""}
@@ -229,7 +235,7 @@ function ChargesTable({ lines, currency }: { lines: InvoiceLine[]; currency: str
                 return (
                   <TableRow key={line.id} className="bg-card">
                     <TableCell sticky="left" className="max-w-xs">
-                      <p className="truncate font-medium text-foreground">{line.particular}</p>
+                      <p className="truncate font-medium text-foreground">{chargeName(line.particular)}</p>
                       {line.description ? (
                         <p className="truncate text-xs text-muted-foreground">
                           {line.description}
@@ -246,6 +252,11 @@ function ChargesTable({ lines, currency }: { lines: InvoiceLine[]; currency: str
                     </TableCell>
                     <TableCell className="text-right font-medium tabular-nums text-foreground">
                       {formatInvoiceAmount(line.amount, currency)}
+                      {lineSourceText(line, currency) ? (
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          {lineSourceText(line, currency)}
+                        </span>
+                      ) : null}
                     </TableCell>
                   </TableRow>
                 );
