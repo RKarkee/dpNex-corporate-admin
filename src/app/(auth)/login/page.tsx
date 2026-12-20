@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import { safeNext } from "@/shared/auth/session-config";
 import { siteConfig } from "@/shared/config/site";
@@ -29,13 +30,9 @@ export default async function LoginPage({
     <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl bg-card shadow-[0_24px_70px_-30px_rgb(15_23_42/0.45)] lg:grid-cols-2">
       {/* Brand panel */}
       <div className="relative hidden flex-col justify-center bg-[linear-gradient(135deg,#0b2545_0%,#2a1030_55%,#7e1230_100%)] p-10 text-white lg:flex xl:p-14">
-        <div className="mb-12 flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-lg bg-white/10 backdrop-blur">
-            <span className="text-lg font-semibold leading-none">D</span>
-          </span>
-          <span className="text-sm font-medium tracking-wide text-white/90">
-            {siteConfig.name} Logo
-          </span>
+        <div className="mb-12">
+          {/* The DpNEx logo in white, to read on the dark panel. */}
+          <Image src="/dp-NEx.png" alt={siteConfig.name} width={348} height={122} priority className="h-12 w-auto brightness-0 invert" />
         </div>
 
         <h1 className="text-4xl font-bold leading-tight tracking-tight xl:text-[2.75rem]">

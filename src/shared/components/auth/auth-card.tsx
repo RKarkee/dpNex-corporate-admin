@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Package } from "lucide-react";
+import Image from "next/image";
 
 import { siteConfig } from "@/shared/config/site";
 
@@ -21,11 +21,8 @@ export function AuthCard({
 }) {
   return (
     <div className="w-full max-w-md rounded-2xl bg-card p-8 text-card-foreground shadow-soft sm:p-10">
-      <div className="mb-6 flex items-center justify-center gap-2.5">
-        <span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground">
-          <Package className="size-[18px]" strokeWidth={2.2} />
-        </span>
-        <span className="text-lg font-bold tracking-tight text-foreground">{siteConfig.name}</span>
+      <div className="mb-6 flex justify-center">
+        <Image src="/dp-NEx.png" alt={siteConfig.name} width={348} height={122} priority className="h-12 w-auto" />
       </div>
       <h1 className="text-center text-2xl font-bold tracking-tight text-foreground">{title}</h1>
       {description ? (

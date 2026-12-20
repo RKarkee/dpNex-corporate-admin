@@ -14,11 +14,11 @@ import { CreditHeaderWidget } from "./credit-header-widget";
 import { UserMenu } from "./user-menu";
 
 /**
- * Swap `public/dpnex-logo.svg` for the real artwork. Keep these dimensions in
- * step with the file's viewBox, or Next reserves the wrong box and the header
- * shifts as the image decodes.
+ * The DpNEx logo, the same artwork as the website and customer portal
+ * (`public/dp-NEx.png`, 348×122). Keep these dimensions in step with the file,
+ * or Next reserves the wrong box and the header shifts as the image decodes.
  */
-const LOGO = { src: "/dpnex-logo.svg", width: 168, height: 40 } as const;
+const LOGO = { src: "/dp-NEx.png", width: 348, height: 122 } as const;
 
 export function Header() {
   const setMobileOpen = useSidebarStore((s) => s.setMobileOpen);
@@ -54,7 +54,7 @@ export function Header() {
           // Height-locked, width auto: the intrinsic ratio is preserved without
           // hardcoding a width that the real logo may not share.
           // Smaller on phones so the header fits 375px (QA FE-124).
-          className="h-7 w-auto sm:h-9"
+          className="h-6 w-auto sm:h-9"
         />
       </Link>
 
