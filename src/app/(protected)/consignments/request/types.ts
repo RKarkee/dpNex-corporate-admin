@@ -100,6 +100,15 @@ export interface RateOption {
   base_amount: string;
   surcharge_amount: string;
   total_amount: string;
+  /** The quote in the system currency (NPR) as the API converted it; null when no approved rate that day (UAT007). */
+  in_system_currency?: {
+    currency: string;
+    base_amount: string;
+    surcharge_amount: string;
+    total_amount: string;
+    exchange_rate: string;
+    rate_date: string;
+  } | null;
 }
 
 export interface CheckRatesResult {
@@ -572,6 +581,8 @@ export interface LabelHistoryItem {
   id: number;
   version: number;
   is_current: boolean;
+  /** The shipment changed after this label was made; carrier labels are not remade by themselves (UAT025). */
+  is_outdated?: boolean;
   /** False when the attempt failed — no file exists for it. */
   generated: boolean;
   status: string;

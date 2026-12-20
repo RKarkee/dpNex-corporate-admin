@@ -108,6 +108,7 @@ export default function EditConsignmentPage({
           // Remounted per record: `defaultValues` is only read on mount, so a
           // record that arrives after the first render would never be applied.
           key={consignmentId}
+          editing
           defaultValues={formValues.data}
           onSubmit={(values) =>
             updateConsignment.mutate({

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { bookingDateIssues, type BookingDates } from "@/shared/lib/booking-dates";
+
 import { YES_NO } from "./types";
 import { COORD_DECIMALS, truncateDecimals } from "@/shared/lib/number-input";
 
@@ -158,53 +160,22 @@ export const consignmentFormSchema = z
       });
     }
 
-    // API docs (create request): pickup_time ≥ ship_date, and
-    // preferred_delivery_time after pickup_time.
-    const pickup = data.need_pickup === "Y" ? data.pickup_time?.trim() : "";
-    if (pickup && data.ship_date && pickup.slice(0, 10) < data.ship_date) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Pickup time cannot be before the ship date",
-        path: ["pickup_time"],
-      });
-    }
-    const delivery = data.preferred_delivery_time?.trim();
-    if (delivery && pickup && delivery <= pickup) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Preferred delivery time must be after the pickup time",
-        path: ["preferred_delivery_time"],
-      });
-    } else if (delivery && !pickup && data.ship_date && delivery.slice(0, 10) < data.ship_date) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Preferred delivery time cannot be before the ship date",
-        path: ["preferred_delivery_time"],
-      });
-    }
   });
 
-function localToday(): string {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
 /**
- * Create only — API docs: "ship_date is not in the past" (only staff with
- * `backdate_consignment` may). An edit keeps the plain schema, since the
- * docs say nothing about the PATCH and an old request may already be past.
+ * The form's schema with the booking date rules (UAT010, `shared/lib/booking-dates`):
+ * no ship date in the past, pickup not in the past nor before the ship date,
+ * delivery not in the past and after the pickup (or the ship date).
+ * `original` is the stored request when editing: its own dates may be sent
+ * back unchanged.
  */
-export const consignmentCreateSchema = consignmentFormSchema.superRefine((data, ctx) => {
-  if (data.ship_date && data.ship_date < localToday()) {
-    ctx.addIssue({
-      code: "custom",
-      message: "Ship date cannot be in the past",
-      path: ["ship_date"],
-    });
-  }
-});
-
+export function consignmentFormSchemaWithDates(original?: BookingDates | null) {
+  return consignmentFormSchema.superRefine((data, ctx) => {
+    for (const issue of bookingDateIssues(data, original)) {
+      ctx.addIssue({ code: "custom", message: issue.message, path: [issue.field] });
+    }
+  });
+}
 /**
  * The form has two types, and the difference matters.
  *

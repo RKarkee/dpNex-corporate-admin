@@ -1,5 +1,6 @@
 "use client";
 
+import { SystemCurrencyLine } from "@/shared/components/system-currency-line";
 import { Clock, Route, Truck } from "lucide-react";
 
 import { Badge } from "@/shared/components/ui/badge";
@@ -34,7 +35,8 @@ export function RateCard({ rate, lowest, fastest }: RateCardProps) {
       ? `${rate.zone_name} (${rate.zone_code})`
       : rate.zone_name
     : rate.zone_code;
-  const route = [rate.agent_code, rate.via_code].filter(Boolean).join(" → ");
+  // UAT008: the agent is never shown to customers; the hub only.
+  const route = rate.via_code ?? "";
   const days = transitDays(rate);
   const surcharges = Array.isArray(rate.surcharge_details) ? rate.surcharge_details : [];
 
@@ -104,6 +106,7 @@ export function RateCard({ rate, lowest, fastest }: RateCardProps) {
             {formatMoney(rate.total_amount, rate.currency)}
           </span>
         </div>
+        <SystemCurrencyLine value={rate.in_system_currency} className="text-right" />
       </div>
     </Card>
   );

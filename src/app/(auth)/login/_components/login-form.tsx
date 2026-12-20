@@ -1,5 +1,6 @@
 "use client";
 
+import { isApiError } from "@/shared/api/errors";
 import * as React from "react";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
@@ -12,7 +13,16 @@ import { useLogin } from "../_hooks/use-login";
 
 export function LoginForm({ next }: { next?: string }) {
   const [showPassword, setShowPassword] = React.useState(false);
-  const { mutate, isPending, error } = useLogin(next);
+  const { mutate, isPending, error, reset } = useLogin(next);
+  const passwordRef = React.useRef<HTMLInputElement>(null);
+
+  // UAT002: a wrong password (401): empty it and put the cursor back there.
+  React.useEffect(() => {
+    if (isApiError(error) && error.status === 401 && passwordRef.current) {
+      passwordRef.current.value = "";
+      passwordRef.current.focus();
+    }
+  }, [error]);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,7 +35,14 @@ export function LoginForm({ next }: { next?: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form
+      onSubmit={handleSubmit}
+      // Typing again clears the last error (it may no longer apply).
+      onChange={() => {
+        if (error) reset();
+      }}
+      className="space-y-5"
+    >
       <div className="space-y-2">
         <Label htmlFor="email">Email Address</Label>
         <Input
@@ -42,6 +59,7 @@ export function LoginForm({ next }: { next?: string }) {
         <Label htmlFor="password">Password</Label>
         <div className="relative">
           <Input
+            ref={passwordRef}
             id="password"
             name="password"
             type={showPassword ? "text" : "password"}

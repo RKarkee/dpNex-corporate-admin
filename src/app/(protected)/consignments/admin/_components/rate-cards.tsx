@@ -1,5 +1,6 @@
 "use client";
 
+import { SystemCurrencyLine } from "@/shared/components/system-currency-line";
 import * as React from "react";
 import { CalendarClock, Clock, Route, Truck } from "lucide-react";
 
@@ -56,6 +57,7 @@ function Amounts({ rate, emphasize }: { rate: RateOption; emphasize?: boolean })
           {rate.currency} {rate.total_amount}
         </span>
       </div>
+      <SystemCurrencyLine value={rate.in_system_currency} className="text-right" />
     </div>
   );
 }
@@ -130,7 +132,6 @@ export function RateSummaryCard({
         <Row label="Transit" value={transit(rate.transit_days)} icon={Clock} />
         <Row label="Estimated arrival" value={rate.eta_date ? formatDate(rate.eta_date) : rate.eta_date} icon={CalendarClock} />
         <Row label="Via" value={rate.via_code} icon={Route} />
-        <Row label="Agent" value={rate.agent_code} />
         <Row label="Package type" value={packageTypeLabel || packageType} />
         {rate.surcharge_details.length > 0 ? (
           <Row

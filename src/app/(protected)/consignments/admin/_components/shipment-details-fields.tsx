@@ -22,6 +22,7 @@ import type {
 } from "./form-types";
 import { currencyFetcher } from "./lookup-fetchers";
 import { nonNegativeInputProps } from "@/shared/lib/number-input";
+import { bookingDateLimits, type BookingDates } from "@/shared/lib/booking-dates";
 
 /**
  * Everything about the shipment that is not a party or a box.
@@ -42,6 +43,8 @@ export interface ShipmentDetailsFieldsProps {
   errors: AdminErrors;
   watch: AdminWatch;
   setValue: AdminSetValue;
+  /** The stored dates when editing: they stay selectable (UAT010). */
+  originalDates?: BookingDates | null;
 }
 
 export function ShipmentDetailsFields({
@@ -50,8 +53,14 @@ export function ShipmentDetailsFields({
   errors,
   watch,
   setValue,
+  originalDates,
 }: ShipmentDetailsFieldsProps) {
   const needPickup = watch("need_pickup");
+  // No day before today; pickup from the ship date; delivery after the pickup.
+  const limits = bookingDateLimits(
+    { ship_date: watch("ship_date"), need_pickup: needPickup, pickup_time: watch("pickup_time") },
+    originalDates,
+  );
   const currencyLabel = watch("declared_currency_label");
 
   const { productTypeOptions } = useMetaOptions();
@@ -72,6 +81,7 @@ export function ShipmentDetailsFields({
             <Input
               id={id}
               type="date"
+              min={limits.shipMin}
               aria-describedby={describedBy}
               aria-invalid={errors.ship_date ? true : undefined}
               {...register("ship_date")}
@@ -108,6 +118,7 @@ export function ShipmentDetailsFields({
                 <Input
                   id={id}
                   type="datetime-local"
+                  min={limits.pickupMin}
                   aria-describedby={describedBy}
                   aria-invalid={errors.pickup_time ? true : undefined}
                   {...register("pickup_time")}
@@ -128,12 +139,18 @@ export function ShipmentDetailsFields({
           </>
         ) : null}
 
-        <FieldShell label="Preferred delivery time" hint="Optional">
+        <FieldShell
+          label="Preferred delivery time"
+          hint="Optional"
+          error={errors.preferred_delivery_time?.message}
+        >
           {({ id, describedBy }) => (
             <Input
               id={id}
               type="datetime-local"
+              min={limits.deliveryMin}
               aria-describedby={describedBy}
+              aria-invalid={errors.preferred_delivery_time ? true : undefined}
               {...register("preferred_delivery_time")}
             />
           )}

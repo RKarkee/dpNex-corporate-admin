@@ -1,7 +1,8 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { useForm, type Path } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Send, UserRound, UsersRound } from "lucide-react";
 
@@ -10,9 +11,10 @@ import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { RemoteAddressBanner } from "@/shared/components/ui/remote-address-banner";
 import { toastFormErrors } from "@/shared/lib/form-error-summary";
+import { placeBookingServerErrors } from "@/shared/lib/booking-server-errors";
 
 import {
-  consignmentAdminFormSchema,
+  consignmentAdminFormSchemaWithDates,
   type ConsignmentAdminFormInput,
   type ConsignmentAdminFormValues,
 } from "../schema";
@@ -64,6 +66,8 @@ export interface ConsignmentFormProps {
    * runs straight away, and the form warns once the boxes stop matching.
    */
   quotedBoxes?: QuotedBox[];
+  /** Edit: the stored shipment's own dates may stay unchanged (UAT010). */
+  editing?: boolean;
 }
 
 export function ConsignmentForm({
@@ -76,19 +80,48 @@ export function ConsignmentForm({
   routing,
   error,
   quotedBoxes,
+  editing = false,
 }: ConsignmentFormProps) {
+  /** The stored dates when editing; none on create. */
+  const originalDates = React.useMemo(
+    () =>
+      editing
+        ? {
+            ship_date: defaultValues.ship_date,
+            pickup_time: defaultValues.pickup_time,
+            preferred_delivery_time: defaultValues.preferred_delivery_time,
+          }
+        : null,
+    [editing, defaultValues],
+  );
+  const schema = React.useMemo(() => consignmentAdminFormSchemaWithDates(originalDates), [originalDates]);
   const {
     register,
     handleSubmit,
     control,
     watch,
     setValue,
+    setError,
     formState: { errors },
     // `<Input, Context, Output>` — see the note on `ConsignmentAdminFormInput`.
   } = useForm<ConsignmentAdminFormInput, unknown, ConsignmentAdminFormValues>({
-    resolver: zodResolver(consignmentAdminFormSchema),
+    resolver: zodResolver(schema),
     defaultValues,
   });
+
+  /**
+   * UAT009: a 422's texts under their fields (this form uses the API's own
+   * names, `sender.sender_phone`); those with no field here are listed above
+   * the buttons. (The save hook stays quiet on 422s and leaves them here.)
+   */
+  const [unplaced, setUnplaced] = React.useState<string[]>([]);
+  React.useEffect(() => {
+    setUnplaced(
+      placeBookingServerErrors(error, "api", (field, message) =>
+        setError(field as Path<ConsignmentAdminFormInput>, { type: "server", message }, { shouldFocus: true }),
+      ),
+    );
+  }, [error, setError]);
 
   const senderCountry = watch("sender.sender_country");
   const senderState = watch("sender.sender_state");
@@ -117,6 +150,7 @@ export function ConsignmentForm({
         errors={errors}
         watch={watch}
         setValue={setValue}
+        originalDates={originalDates}
       />
 
       <Card className="p-6 sm:p-8">
@@ -193,8 +227,18 @@ export function ConsignmentForm({
         }}
       />
 
-      {/* A 422 is already spelled out under each field; anything else needs
-          saying once, here. */}
+      {/* A 422 is spelled out under each field; its texts with no field
+          here, and any other failure, are said once, here. */}
+      {unplaced.length > 0 ? (
+        <div role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p className="font-medium">Please check the details below.</p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5">
+            {unplaced.map((message) => (
+              <li key={message}>{message}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {error && !isApiError(error) && error instanceof Error ? (
         <p
           role="alert"

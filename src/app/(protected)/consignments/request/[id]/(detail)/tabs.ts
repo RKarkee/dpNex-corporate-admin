@@ -2,6 +2,7 @@ import {
   Boxes,
   Coins,
   FileText,
+  History,
   MapPin,
   ScrollText,
   type LucideIcon,
@@ -37,6 +38,8 @@ export const DETAIL_TABS: DetailTab[] = [
   { segment: "documents", label: "Documents", icon: FileText },
   { segment: "locations", label: "Locations", icon: MapPin },
   { segment: "charges", label: "Charges", icon: Coins },
+  // Last: who changed what (UAT022/023).
+  { segment: "changes", label: "Changes", icon: History },
 ];
 
 /** `/consignments/request/10` or `/consignments/request/10/documents`. */

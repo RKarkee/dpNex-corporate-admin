@@ -24,10 +24,7 @@ export function RoutingSection({
 
   return (
     <Section title="Routing">
-      <Field
-        label="Agent"
-        value={related(request.agent, "agent_name") ?? request.agent_code}
-      />
+      {/* UAT008: no agent on customer screens. */}
       <Field
         label="Via"
         value={related(request.via, "via_desc") ?? request.via_code}

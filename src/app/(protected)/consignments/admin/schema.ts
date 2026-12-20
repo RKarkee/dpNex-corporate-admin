@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { bookingDateIssues, type BookingDates } from "@/shared/lib/booking-dates";
+
 import { YES_NO } from "./types";
 import { COORD_DECIMALS, truncateDecimals } from "@/shared/lib/number-input";
 
@@ -175,6 +177,19 @@ export const consignmentAdminFormSchema = z
       });
     }
   });
+
+/**
+ * The form's schema with the booking date rules (UAT010, `shared/lib/booking-dates`).
+ * `original` is the stored shipment when editing: its own dates may be sent
+ * back unchanged.
+ */
+export function consignmentAdminFormSchemaWithDates(original?: BookingDates | null) {
+  return consignmentAdminFormSchema.superRefine((data, ctx) => {
+    for (const issue of bookingDateIssues(data, original)) {
+      ctx.addIssue({ code: "custom", message: issue.message, path: [issue.field] });
+    }
+  });
+}
 
 /**
  * The form has two types, and the difference matters.

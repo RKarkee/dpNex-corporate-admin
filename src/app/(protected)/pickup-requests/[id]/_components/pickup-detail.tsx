@@ -315,7 +315,6 @@ function ConsignmentRow({
   push("Service", row.service_code);
   push("Via", row.via_code);
   push("Integrator", row.integrator_code);
-  push("Agent", row.agent_code);
   push("Product type", row.product_type);
   push("Mode", row.mode_of_transport);
   push("Goods", row.consignment_goods_desc);

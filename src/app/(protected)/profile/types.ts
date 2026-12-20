@@ -188,6 +188,21 @@ export function kycBackRequired(type: DocumentType): boolean {
   return type === "CITIZENSHIP";
 }
 
+/**
+ * The stored issuing country as a plain value for the country picker. The API
+ * stores the iso2 code ("NP"); an object (`{ iso2, name }`) or a name is read
+ * too, and the form matches names and lowercase codes to the iso2 options.
+ */
+export function countryValueOf(raw: unknown): string {
+  if (typeof raw === "string") return raw.trim();
+  if (raw && typeof raw === "object") {
+    const record = raw as Record<string, unknown>;
+    const nested = record.iso2 ?? record.code ?? record.value ?? record.name;
+    if (typeof nested === "string") return nested.trim();
+  }
+  return "";
+}
+
 /** Only the documents that actually carry an expiry date on them. */
 export function kycRequiresExpiry(type: DocumentType): boolean {
   return type === "PASSPORT" || type === "DRIVING_LICENSE";

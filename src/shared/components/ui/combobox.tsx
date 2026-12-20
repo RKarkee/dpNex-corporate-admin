@@ -17,6 +17,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/shared/components/ui/popover";
+import { openOnKeyDown } from "./combobox-keys";
 import { cn } from "@/shared/lib/utils";
 
 /**
@@ -112,6 +113,13 @@ export function Combobox({
           type="button"
           variant="outline"
           role="combobox"
+          onKeyDown={(event) =>
+            openOnKeyDown(event, (typed) => {
+              setOpen(true);
+              // Keys typed before the search box has focus add up.
+              if (typed) setSearch((current) => (open ? current + typed : typed));
+            })
+          }
           id={id}
           aria-label={
             ariaLabelledBy

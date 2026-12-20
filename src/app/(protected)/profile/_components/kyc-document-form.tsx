@@ -125,6 +125,23 @@ export function KycDocumentForm({
   const { data: meta } = useQuery(metaQuery);
   const typeOptions = buildTypeOptions(meta?.controls?.kyc_document_type?.values);
 
+  /*
+   * On edit, a country stored as a name ("Nepal") or a lowercase code is
+   * matched to the picker's iso2 option once the list has loaded, so the
+   * field shows the stored country instead of staying empty.
+   */
+  const issuedCountry = values.issued_country;
+  React.useEffect(() => {
+    const current = issuedCountry?.trim();
+    if (!current || countryOptions.length === 0) return;
+    if (countryOptions.some((option) => option.value === current)) return;
+    const match =
+      countryOptions.find((option) => option.value === current.toUpperCase()) ??
+      countryOptions.find((option) => option.label.toLowerCase() === current.toLowerCase());
+    if (match) onChange({ issued_country: match.value });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [countryOptions, issuedCountry]);
+
   const twoSided = kycRequiresFrontBack(values.document_type);
   const backRequired = kycBackRequired(values.document_type);
   const needsExpiry = kycRequiresExpiry(values.document_type);

@@ -96,6 +96,11 @@ export function LabelHistorySection({ request }: { request: ConsignmentRequestDe
                     <TableCell sticky="left" className="whitespace-nowrap">
                       <span className="font-medium">v{label.version}</span>
                       {label.is_current ? <Badge className="ml-2">Current</Badge> : null}
+                      {label.is_outdated ? (
+                        <Badge variant="warning" className="ml-2">
+                          Out of date
+                        </Badge>
+                      ) : null}
                     </TableCell>
                     <TableCell>
                       <Badge variant={statusVariant(label)}>{humanizeStatus(label.status)}</Badge>

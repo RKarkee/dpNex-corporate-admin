@@ -1,4 +1,4 @@
-import { ApiError } from "@/shared/api/errors";
+import { ApiError, isApiError } from "@/shared/api/errors";
 import { privateApiClient } from "@/shared/api/private-client";
 import { publicApiClient } from "@/shared/api/public-client";
 import { useAuthStore } from "@/shared/auth/auth-store";
@@ -102,10 +102,23 @@ export async function login(credentials: LoginCredentials): Promise<LoginSession
   form.set("email", credentials.email.trim());
   form.set("password", credentials.password);
 
-  const data = await publicApiClient.post<LoginResponseData>("/login", form, {
-    // The form renders the failure itself; a toast on top would double it.
-    silent: true,
-  });
+  let data: LoginResponseData;
+  try {
+    data = await publicApiClient.post<LoginResponseData>("/login", form, {
+      // The form renders the failure itself; a toast on top would double it.
+      silent: true,
+    });
+  } catch (error) {
+    // UAT002: a wrong password answers 401 ("Invalid credentials"). The client
+    // words every 401 as an ended session, which is wrong here: show the
+    // server's own sentence.
+    if (isApiError(error) && error.status === 401) {
+      throw new ApiError(401, error.upstreamMessage || "Invalid email or password.", {
+        payload: error.payload,
+      });
+    }
+    throw error;
+  }
 
   if (!isRecord(data) || typeof data.token !== "string" || !isRecord(data.user)) {
     throw new ApiError(502, LOGIN_ERRORS.malformed, { payload: data });

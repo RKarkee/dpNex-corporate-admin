@@ -93,6 +93,13 @@ export function LabelOptionsSection({ request }: { request: ConsignmentRequestDe
         ) : null}
       </div>
 
+      {/* UAT025: printing an out-of-date label always comes with this warning. */}
+      {currentVersion?.is_outdated ? (
+        <p role="alert" className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">
+          The shipment changed after this label was made. Make it again before you print it.
+        </p>
+      ) : null}
+
       {!canGenerateLabel ? null : options.isPending && labelOptions.length === 0 ? (
         <Skeleton className="h-14 w-full" />
       ) : options.isError && labelOptions.length === 0 ? (

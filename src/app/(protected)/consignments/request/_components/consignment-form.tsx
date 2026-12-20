@@ -1,7 +1,8 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { useForm, type Path } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Send, UserRound, UsersRound } from "lucide-react";
 
@@ -10,10 +11,10 @@ import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { RemoteAddressBanner } from "@/shared/components/ui/remote-address-banner";
 import { toastFormErrors } from "@/shared/lib/form-error-summary";
+import { placeBookingServerErrors } from "@/shared/lib/booking-server-errors";
 
 import {
-  consignmentCreateSchema,
-  consignmentFormSchema,
+  consignmentFormSchemaWithDates,
   type ConsignmentFormInput,
   type ConsignmentFormValues,
 } from "../schema";
@@ -66,7 +67,10 @@ export interface ConsignmentFormProps {
    * runs straight away, and the form warns once the boxes stop matching.
    */
   quotedBoxes?: QuotedBox[];
-  /** Create only: refuse a ship date in the past (API rule for create). */
+  /**
+   * Create: the booking date rules apply in full (no past dates). Edit
+   * (false): the stored request's own dates may stay unchanged (UAT010).
+   */
   shipDateNotPast?: boolean;
 }
 
@@ -82,18 +86,45 @@ export function ConsignmentForm({
   quotedBoxes,
   shipDateNotPast = false,
 }: ConsignmentFormProps) {
+  /** The stored dates when editing; none on create. */
+  const originalDates = React.useMemo(
+    () =>
+      shipDateNotPast
+        ? null
+        : {
+            ship_date: defaultValues.ship_date,
+            pickup_time: defaultValues.pickup_time,
+            preferred_delivery_time: defaultValues.preferred_delivery_time,
+          },
+    [shipDateNotPast, defaultValues],
+  );
+  const schema = React.useMemo(() => consignmentFormSchemaWithDates(originalDates), [originalDates]);
   const {
     register,
     handleSubmit,
     control,
     watch,
     setValue,
+    setError,
     formState: { errors },
     // `<Input, Context, Output>` — see the note on `ConsignmentFormInput`.
   } = useForm<ConsignmentFormInput, unknown, ConsignmentFormValues>({
-    resolver: zodResolver(shipDateNotPast ? consignmentCreateSchema : consignmentFormSchema),
+    resolver: zodResolver(schema),
     defaultValues,
   });
+
+  /**
+   * UAT009: a 422's texts under their fields (`sender.sender_phone` → the
+   * sender's phone); those with no field here are listed above the buttons.
+   */
+  const [unplaced, setUnplaced] = React.useState<string[]>([]);
+  React.useEffect(() => {
+    setUnplaced(
+      placeBookingServerErrors(error, "short", (field, message) =>
+        setError(field as Path<ConsignmentFormInput>, { type: "server", message }, { shouldFocus: true }),
+      ),
+    );
+  }, [error, setError]);
 
   const senderCountry = watch("sender.country");
   const senderState = watch("sender.state");
@@ -122,6 +153,7 @@ export function ConsignmentForm({
         errors={errors}
         watch={watch}
         setValue={setValue}
+        originalDates={originalDates}
       />
 
       <Card className="p-6 sm:p-8">
@@ -200,7 +232,7 @@ export function ConsignmentForm({
 
       {/* What the server refused, kept on the page next to the buttons
           (QA: errors stay on the page). A 422 lists each field's message. */}
-      <ServerErrorSummary error={error} />
+      <ServerErrorSummary error={error} unplaced={unplaced} />
 
       <div className="flex items-center justify-end gap-3">
         <Button variant="outline" asChild>
@@ -219,22 +251,14 @@ export function ConsignmentForm({
   );
 }
 
-/** Messages the server attached to fields; duplicates dropped. */
-function serverMessages(error: unknown): string[] {
-  if (!isApiError(error) || !error.isValidationError || !error.fieldErrors) return [];
-  const seen = new Set<string>();
-  for (const [field, messages] of Object.entries(error.fieldErrors)) {
-    // Answered by its own "book again?" dialog on the create page.
-    if (field === "confirm_duplicate") continue;
-    for (const message of messages ?? []) if (message) seen.add(message);
-  }
-  return [...seen];
-}
-
-function ServerErrorSummary({ error }: { error: unknown }) {
+/**
+ * Above the buttons: for a 422, the texts with no field on this form (the
+ * rest are under their fields); for any other failure, its message.
+ */
+function ServerErrorSummary({ error, unplaced }: { error: unknown; unplaced: string[] }) {
   if (!error || !(error instanceof Error)) return null;
   if (isApiError(error) && error.isValidationError) {
-    const messages = serverMessages(error);
+    const messages = unplaced;
     if (messages.length === 0 && error.fieldError("confirm_duplicate")) return null;
     return (
       <div role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">

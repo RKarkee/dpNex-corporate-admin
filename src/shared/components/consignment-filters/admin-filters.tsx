@@ -25,7 +25,6 @@ import {
 } from "./filter-atoms";
 import { StatusChipRow } from "./status-chip-row";
 import {
-  AgentFilterCombobox,
   BatchFilterCombobox,
   BranchFilterCombobox,
   CorporateFilterCombobox,
@@ -255,13 +254,6 @@ export function ConsignmentAdminFilters({
               onChange={(next) => set({ integrator_code: next })}
               onLabel={remember}
               viaCode={value.via_code || undefined}
-            />
-          </Field>
-          <Field label="Agent">
-            <AgentFilterCombobox
-              value={value.agent_code}
-              selectedLabel={labelOf(value.agent_code)}
-              onChange={single("agent_code")}
             />
           </Field>
           <Field label="Service">

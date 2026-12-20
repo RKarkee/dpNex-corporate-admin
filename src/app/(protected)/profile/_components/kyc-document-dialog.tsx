@@ -19,7 +19,9 @@ import { cn } from "@/shared/lib/utils";
 import { useKycDocument, useSaveKycDocument } from "../_hooks/use-kyc-documents";
 import type { KycFileSlot } from "../services/kyc.service";
 import {
+  countryValueOf,
   documentTypeLabel,
+  kycRequiresExpiry,
   kycRequiresFrontBack,
   type KycDocument,
 } from "../types";
@@ -301,8 +303,10 @@ function toFormValues(doc: KycDocument): KycDocumentFormValues {
     // The API returns timestamps; `<input type="date">` accepts only `Y-m-d`
     // and silently renders blank for anything longer.
     issue_date: doc.issue_date?.slice(0, 10) ?? "",
-    expiry_date: doc.expiry_date?.slice(0, 10) ?? "",
-    issued_country: doc.issued_country,
+    // Only a passport or driving licence carries an expiry date.
+    expiry_date: kycRequiresExpiry(doc.document_type) ? doc.expiry_date?.slice(0, 10) ?? "" : "",
+    // Matched to the picker's iso2 options in the form.
+    issued_country: countryValueOf(doc.issued_country),
     issued_by: doc.issued_by ?? "",
     issued_place: doc.issued_place ?? "",
   };
